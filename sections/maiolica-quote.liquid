@@ -1,0 +1,248 @@
+{% comment %}
+  Section contract: Maiolica Manifesto & Values Ribbon (`sections/maiolica-quote.liquid`).
+  Displays a localized Mediterranean values frieze and a curatorial artist quote.
+  @example
+  <!-- Added via templates/index.json or templates/page.atelier.json -->
+{% endcomment %}
+
+{% liquid
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+
+  assign eyebrow_text = section.settings.eyebrow
+  if eyebrow_text == blank
+    assign eyebrow_text = 'ida_gallery.quote.eyebrow' | t
+  endif
+
+  assign quote_content = section.settings.quote
+  if quote_content == blank
+    assign quote_content = 'ida_gallery.quote.quote_html' | t
+  endif
+
+  assign attribution_text = section.settings.attribution
+  if attribution_text == blank
+    assign attribution_text = 'ida_gallery.quote.attribution' | t
+  endif
+%}
+
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+
+<section
+  id="MaiolicaQuote-{{ section.id }}"
+  class="section section--{{ section.settings.section_width }} maiolica-quote spacing-style{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  style="{% render 'spacing-style', settings: section.settings %}"
+>
+  {% if section.settings.show_ribbon %}
+    <div class="maiolica-quote__ribbon">
+      <ul class="maiolica-quote__ribbon-list list-unstyled" role="list">
+        <li class="maiolica-quote__ribbon-item">
+          <span>{{ 'ida_gallery.quote.ribbon_1' | t }}</span>
+          {% render 'maiolica-ornament', variant: 'star', class: 'maiolica-quote__ribbon-star' %}
+        </li>
+        <li class="maiolica-quote__ribbon-item">
+          <span>{{ 'ida_gallery.quote.ribbon_2' | t }}</span>
+          {% render 'maiolica-ornament', variant: 'star', class: 'maiolica-quote__ribbon-star' %}
+        </li>
+        <li class="maiolica-quote__ribbon-item">
+          <span>{{ 'ida_gallery.quote.ribbon_3' | t }}</span>
+          {% render 'maiolica-ornament', variant: 'star', class: 'maiolica-quote__ribbon-star' %}
+        </li>
+        <li class="maiolica-quote__ribbon-item">
+          <span>{{ 'ida_gallery.quote.ribbon_4' | t }}</span>
+          {% render 'maiolica-ornament', variant: 'star', class: 'maiolica-quote__ribbon-star' %}
+        </li>
+        <li class="maiolica-quote__ribbon-item">
+          <span>{{ 'ida_gallery.quote.ribbon_5' | t }}</span>
+        </li>
+      </ul>
+    </div>
+  {% endif %}
+
+  <div class="maiolica-quote__inner">
+    <span class="maiolica-quote__eyebrow">{{ eyebrow_text | escape }}</span>
+    <blockquote class="maiolica-quote__blockquote">
+      <p class="maiolica-quote__text">{{ quote_content }}</p>
+      <footer class="maiolica-quote__footer">
+        {% render 'maiolica-ornament', variant: 'star', class: 'maiolica-quote__seal' %}
+        <cite class="maiolica-quote__cite">{{ attribution_text | escape }}</cite>
+      </footer>
+    </blockquote>
+  </div>
+</section>
+
+{% stylesheet %}
+  .maiolica-quote__ribbon {
+    padding-block-end: clamp(2rem, 3.5vw, 3rem);
+    margin-block-end: clamp(2rem, 3.5vw, 3rem);
+    border-block-end: 1px solid rgb(var(--color-border-rgb) / var(--opacity-15));
+  }
+
+  .maiolica-quote__ribbon-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    margin: 0;
+    padding: 0;
+  }
+
+  .maiolica-quote__ribbon-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.25rem;
+    font-family: var(--font-subheading--family);
+    font-size: var(--font-size--2xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-foreground-subdued);
+  }
+
+  .maiolica-quote__ribbon-star {
+    width: 0.875rem;
+    height: 0.875rem;
+    flex-shrink: 0;
+  }
+
+  .maiolica-quote__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 1.15rem;
+    max-inline-size: 52rem;
+    margin-inline: auto;
+  }
+
+  .maiolica-quote__eyebrow {
+    font-family: var(--font-subheading--family);
+    font-size: var(--font-size--2xs);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-maiolica-coral, var(--color-foreground));
+  }
+
+  .maiolica-quote__blockquote {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.35rem;
+  }
+
+  .maiolica-quote__text {
+    margin: 0;
+    font-family: var(--font-heading--family);
+    font-size: clamp(1.5rem, 2.8vw, 2.5rem);
+    font-style: italic;
+    line-height: 1.32;
+    color: var(--color-foreground);
+  }
+
+  .maiolica-quote__footer {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .maiolica-quote__seal {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  .maiolica-quote__cite {
+    font-style: normal;
+    font-family: var(--font-subheading--family);
+    font-size: var(--font-size--xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-foreground-muted);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:ida_gallery.names.maiolica_quote",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_ribbon",
+      "label": "t:ida_gallery.settings.show_ribbon",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:ida_gallery.settings.eyebrow",
+      "info": "t:ida_gallery.info.auto_localized"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "quote",
+      "label": "t:ida_gallery.settings.quote",
+      "info": "t:ida_gallery.info.auto_localized"
+    },
+    {
+      "type": "text",
+      "id": "attribution",
+      "label": "t:ida_gallery.settings.attribution",
+      "info": "t:ida_gallery.info.auto_localized"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.section_width",
+      "options": [
+        {
+          "value": "page-width",
+          "label": "t:options.page"
+        },
+        {
+          "value": "full-width",
+          "label": "t:options.full"
+        }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:settings.background_color"
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:ida_gallery.names.maiolica_quote",
+      "category": "t:categories.storytelling"
+    }
+  ]
+}
+{% endschema %}

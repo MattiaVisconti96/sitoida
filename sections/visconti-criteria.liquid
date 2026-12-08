@@ -1,0 +1,239 @@
+{% comment %}
+  Section contract: Studio Criteria & Limited-Edition Principles (`sections/visconti-criteria.liquid`).
+  Two-column editorial band ("Pochi pezzi, mai ripetuti") with coral-accented
+  left vertical rules on each principle, matching Visconti Ceramic Designer's structure.
+  @example
+  <!-- Added via templates/index.json or templates/page.atelier.json -->
+{% endcomment %}
+
+{% liquid
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+
+  assign eyebrow_text = section.settings.eyebrow
+  if eyebrow_text == blank
+    assign eyebrow_text = 'ida_gallery.criteria.eyebrow' | t
+  endif
+
+  assign heading_text = section.settings.heading
+  if heading_text == blank
+    assign heading_text = 'ida_gallery.criteria.heading' | t
+  endif
+%}
+
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+
+<section
+  id="ViscontiCriteria"
+  class="section section--{{ section.settings.section_width }} visconti-criteria spacing-style{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  style="{% render 'spacing-style', settings: section.settings %}"
+>
+  <div class="visconti-criteria__grid">
+    <div class="visconti-criteria__lead">
+      <span class="visconti-criteria__eyebrow">{{ eyebrow_text | escape }}</span>
+      <h2 class="visconti-criteria__heading h2">{{ heading_text | escape }}</h2>
+    </div>
+
+    <div class="visconti-criteria__list">
+      {% for block in section.blocks %}
+        {% liquid
+          assign idx = forloop.index
+          if idx > 3
+            assign fallback_idx = 3
+          else
+            assign fallback_idx = idx
+          endif
+
+          assign default_title_key = 'ida_gallery.criteria.c' | append: fallback_idx | append: '_title'
+          assign default_text_key = 'ida_gallery.criteria.c' | append: fallback_idx | append: '_text'
+
+          assign c_title = block.settings.title
+          if c_title == blank
+            assign c_title = default_title_key | t
+          endif
+
+          assign c_text = block.settings.text
+          if c_text == blank
+            assign c_text = default_text_key | t
+          endif
+        %}
+
+        <div class="visconti-criteria__item" {{ block.shopify_attributes }}>
+          <h3 class="visconti-criteria__item-title">{{ c_title | escape }}</h3>
+          <p class="visconti-criteria__item-text">{{ c_text | escape }}</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .visconti-criteria__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(2rem, 4vw, 4rem);
+    align-items: start;
+    min-width: 0;
+  }
+
+  @media screen and (min-width: 900px) {
+    .visconti-criteria__grid {
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    }
+  }
+
+  .visconti-criteria__lead {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    min-width: 0;
+  }
+
+  .visconti-criteria__eyebrow {
+    font-family: var(--font-subheading--family);
+    font-size: var(--font-size--2xs);
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-maiolica-coral, #bf4330);
+  }
+
+  .visconti-criteria__heading {
+    margin: 0;
+    font-family: var(--font-heading--family);
+    max-inline-size: 16ch;
+    color: var(--color-foreground);
+  }
+
+  .visconti-criteria__list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.65rem;
+    min-width: 0;
+  }
+
+  .visconti-criteria__item {
+    padding-inline-start: 1.25rem;
+    border-inline-start: 2px solid var(--color-maiolica-coral, #bf4330);
+  }
+
+  .visconti-criteria__item-title {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-subheading--family);
+    font-size: var(--font-size--xs);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-foreground);
+  }
+
+  .visconti-criteria__item-text {
+    margin: 0;
+    font-size: var(--font-size--sm);
+    line-height: 1.6;
+    color: var(--color-foreground-subdued);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:ida_gallery.names.visconti_criteria",
+  "max_blocks": 6,
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:ida_gallery.settings.eyebrow",
+      "info": "t:ida_gallery.info.auto_localized"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:ida_gallery.settings.heading",
+      "info": "t:ida_gallery.info.auto_localized"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.section_width",
+      "options": [
+        {
+          "value": "page-width",
+          "label": "t:options.page"
+        },
+        {
+          "value": "full-width",
+          "label": "t:options.full"
+        }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:settings.background_color",
+      "default": "#ECEEE9"
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    }
+  ],
+  "blocks": [
+    {
+      "type": "criterion",
+      "name": "t:ida_gallery.names.visconti_criterion",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:ida_gallery.settings.title",
+          "info": "t:ida_gallery.info.auto_localized"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "t:ida_gallery.settings.text",
+          "info": "t:ida_gallery.info.auto_localized"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:ida_gallery.names.visconti_criteria",
+      "category": "t:categories.storytelling",
+      "blocks": {
+        "c1": { "type": "criterion" },
+        "c2": { "type": "criterion" },
+        "c3": { "type": "criterion" }
+      },
+      "block_order": ["c1", "c2", "c3"]
+    }
+  ]
+}
+{% endschema %}

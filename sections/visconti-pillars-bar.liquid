@@ -1,0 +1,228 @@
+{% comment %}
+  Section contract: Visconti 4-Column Value Strip (`sections/visconti-pillars-bar.liquid`).
+  Crisp hairline-divided 4-column studio value bar right below the Hero
+  (e.g. "100% dipinto a mano", "Deruta & Vietri", "Dedica gratuita", "Edizione limitata"),
+  with automatic IT/EN localization when block fields are left blank.
+  @example
+  <!-- Added via templates/index.json right after maiolica_hero -->
+{% endcomment %}
+
+{% liquid
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+%}
+
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+
+<section
+  id="ViscontiPillars-{{ section.id }}"
+  class="section section--{{ section.settings.section_width }} visconti-pillars spacing-style{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  style="{% render 'spacing-style', settings: section.settings %}"
+>
+  <div class="visconti-pillars__grid">
+    {% for block in section.blocks %}
+      {% liquid
+        assign idx = forloop.index
+        if idx > 4
+          assign fallback_idx = 4
+        else
+          assign fallback_idx = idx
+        endif
+
+        assign default_title_key = 'ida_gallery.pillars.p' | append: fallback_idx | append: '_title'
+        assign default_text_key = 'ida_gallery.pillars.p' | append: fallback_idx | append: '_text'
+
+        assign pillar_title = block.settings.title
+        if pillar_title == blank
+          assign pillar_title = default_title_key | t
+        endif
+
+        assign pillar_text = block.settings.text
+        if pillar_text == blank
+          assign pillar_text = default_text_key | t
+        endif
+      %}
+
+      <div class="visconti-pillars__item" {{ block.shopify_attributes }}>
+        <p class="visconti-pillars__title">{{ pillar_title | escape }}</p>
+        <p class="visconti-pillars__text">{{ pillar_text | escape }}</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+{% stylesheet %}
+  .visconti-pillars {
+    border-block-end: 1px solid rgb(var(--color-border-rgb) / var(--opacity-15));
+  }
+
+  .visconti-pillars__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    min-width: 0;
+  }
+
+  @media screen and (min-width: 600px) {
+    .visconti-pillars__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media screen and (min-width: 990px) {
+    .visconti-pillars__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .visconti-pillars__item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding-block: 1.5rem;
+    padding-inline: 1.25rem;
+    border-block-end: 1px solid rgb(var(--color-border-rgb) / var(--opacity-10));
+    min-width: 0;
+  }
+
+  .visconti-pillars__item:last-child {
+    border-block-end: none;
+  }
+
+  @media screen and (min-width: 600px) {
+    .visconti-pillars__item {
+      border-inline-end: 1px solid rgb(var(--color-border-rgb) / var(--opacity-15));
+    }
+
+    .visconti-pillars__item:nth-child(2n) {
+      border-inline-end: none;
+    }
+  }
+
+  @media screen and (min-width: 990px) {
+    .visconti-pillars__item {
+      padding-block: 1.75rem;
+      padding-inline: 1.5rem;
+      border-block-end: none;
+    }
+
+    .visconti-pillars__item:first-child {
+      padding-inline-start: 0;
+    }
+
+    .visconti-pillars__item:nth-child(2n) {
+      border-inline-end: 1px solid rgb(var(--color-border-rgb) / var(--opacity-15));
+    }
+
+    .visconti-pillars__item:last-child {
+      border-inline-end: none;
+      padding-inline-end: 0;
+    }
+  }
+
+  .visconti-pillars__title {
+    margin: 0;
+    font-family: var(--font-heading--family);
+    font-size: clamp(1.35rem, 1.8vw, 1.65rem);
+    line-height: 1.15;
+    color: var(--color-foreground);
+  }
+
+  .visconti-pillars__text {
+    margin: 0;
+    font-size: var(--font-size--xs);
+    line-height: 1.55;
+    color: var(--color-foreground-muted);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:ida_gallery.names.visconti_pillars",
+  "max_blocks": 4,
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.section_width",
+      "options": [
+        {
+          "value": "page-width",
+          "label": "t:options.page"
+        },
+        {
+          "value": "full-width",
+          "label": "t:options.full"
+        }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:settings.background_color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "pillar",
+      "name": "t:ida_gallery.names.visconti_pillar",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:ida_gallery.settings.title",
+          "info": "t:ida_gallery.info.auto_localized"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "t:ida_gallery.settings.text",
+          "info": "t:ida_gallery.info.auto_localized"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:ida_gallery.names.visconti_pillars",
+      "category": "t:categories.storytelling",
+      "blocks": {
+        "pillar_1": { "type": "pillar" },
+        "pillar_2": { "type": "pillar" },
+        "pillar_3": { "type": "pillar" },
+        "pillar_4": { "type": "pillar" }
+      },
+      "block_order": ["pillar_1", "pillar_2", "pillar_3", "pillar_4"]
+    }
+  ]
+}
+{% endschema %}

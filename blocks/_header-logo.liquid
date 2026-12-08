@@ -1,0 +1,284 @@
+{%- doc -%}
+  Header logo block with calligraphic signature wordmark fallback ("Visconti")
+  and optional studio subtitle or Maiolica star emblem when no image logo is uploaded.
+{%- enddoc -%}
+
+{% liquid
+  assign block_settings = block.settings
+  assign use_inverse_logo = false
+
+  if section.settings.enable_transparent_header_home and template.name == 'index' and section.settings.home_inverse_logo == true
+    assign use_inverse_logo = true
+  elsif section.settings.enable_transparent_header_product and template.name == 'product' and section.settings.product_inverse_logo == true
+    assign use_inverse_logo = true
+  elsif section.settings.enable_transparent_header_collection and template.name == 'collection' and section.settings.collection_inverse_logo == true
+    assign use_inverse_logo = true
+  endif
+
+  if use_inverse_logo
+    if settings.logo_inverse != blank
+      assign inverse_logo = settings.logo_inverse
+    else
+      assign inverse_logo = settings.logo
+    endif
+  endif
+
+  assign alt_text_fallback = 'accessibility.home_logo_alt' | t: store_name: shop.name
+  assign wordmark_text = block_settings.brand_wordmark | default: shop.name
+  assign subtitle_text = block_settings.brand_subtitle
+%}
+
+{% comment %}
+  Output all logo variants, use CSS to hide/show the appropriate one
+  based on the .header[transparent] selector
+{% endcomment %}
+<a
+  {% if template.name == 'index' and block_settings.hide_logo_on_home_page %}
+    data-hidden-on-home-page
+  {% endif %}
+  href="{{ routes.root_url }}"
+  class="size-style spacing-style header-logo{% if settings.logo == blank %} header-logo--wordmark{% endif %}{% if block_settings.use_signature_script %} header-logo--script{% endif %}"
+  style="
+    {% render 'size-style', settings: block_settings %}
+    {% render 'spacing-style', settings: block_settings %}
+    --font-family: var(--font-heading--family);
+    --font-style: var(--font-heading--style);
+    --font-weight: var(--font-heading--weight);
+  "
+  {{ block.shopify_attributes }}
+>
+  {% if settings.logo != blank %}
+    {% liquid
+      assign logo_width = settings.logo_height | times: settings.logo.aspect_ratio | ceil
+      assign logo_width_mobile = settings.logo_height_mobile | times: settings.logo.aspect_ratio | ceil
+      assign inverse_logo_width = settings.logo_height | times: inverse_logo.aspect_ratio | ceil
+      assign inverse_logo_width_mobile = settings.logo_height_mobile | times: inverse_logo.aspect_ratio | ceil
+      assign logo_style = '--header-logo-image-width: ' | append: logo_width | append: 'px;' | append: '--header-logo-image-width-mobile: ' | append: logo_width_mobile | append: 'px; --header-logo-image-height: ' | append: settings.logo_height | append: 'px; --header-logo-image-height-mobile: ' | append: settings.logo_height_mobile | append: 'px;'
+      assign inverse_logo_style = '--header-logo-image-width: ' | append: inverse_logo_width | append: 'px;' | append: '--header-logo-image-width-mobile: ' | append: inverse_logo_width_mobile | append: 'px; --header-logo-image-height: ' | append: settings.logo_height | append: 'px; --header-logo-image-height-mobile: ' | append: settings.logo_height_mobile | append: 'px;'
+    %}
+
+    <span
+      {% if use_inverse_logo %}
+        class="header-logo__solid-header-image-container"
+      {% endif %}
+      data-testid="header-logo"
+    >
+      {% render 'image',
+        image: settings.logo,
+        class: 'header-logo__image',
+        height: settings.logo_height,
+        alt_text_fallback: alt_text_fallback,
+        text_fallback: wordmark_text,
+        style: logo_style
+      %}
+    </span>
+
+    {% if use_inverse_logo %}
+      <span
+        class="header-logo__transparent-header-image-container"
+        data-testid="header-logo-inverse"
+      >
+        {% render 'image',
+          image: inverse_logo,
+          class: 'header-logo__image',
+          height: settings.logo_height,
+          alt_text_fallback: alt_text_fallback,
+          text_fallback: wordmark_text,
+          style: inverse_logo_style
+        %}
+      </span>
+    {% endif %}
+  {% else %}
+    <span class="header-logo__brand" data-testid="header-logo">
+      {% if block_settings.show_maiolica_mark %}
+        {% render 'maiolica-ornament', variant: 'star', class: 'header-logo__mark' %}
+      {% endif %}
+      <span class="header-logo__text-group">
+        <span class="header-logo__title">{{ wordmark_text | escape }}</span>
+        {% if subtitle_text != blank %}
+          <span class="header-logo__subtitle">{{ subtitle_text | escape }}</span>
+        {% endif %}
+      </span>
+    </span>
+  {% endif %}
+</a>
+
+{% stylesheet %}
+  .header-logo {
+    display: flex;
+    height: 100%;
+    font-size: var(--font-size--md);
+    font-family: var(--font-family);
+    font-weight: var(--font-weight);
+    font-style: var(--font-style);
+    color: var(--color-foreground);
+    justify-content: center;
+    align-items: center;
+    text-decoration: none;
+
+    &[data-hidden-on-home-page] {
+      display: none;
+
+      #header-component:is(
+          [sticky='always']:not([data-scroll-direction='none']),
+          [sticky='scroll-up'][data-scroll-direction='up']
+        )
+        & {
+        display: flex;
+      }
+    }
+
+    @media screen and (max-width: 749px) {
+      padding: 0;
+    }
+
+    @media screen and (min-width: 750px) {
+      flex-shrink: 0;
+    }
+
+    &:hover {
+      text-decoration: none;
+    }
+  }
+
+  .header-logo__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-width: 0;
+  }
+
+  .header-logo__mark {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+  }
+
+  .header-logo__text-group {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.02;
+    min-width: 0;
+  }
+
+  .header-logo__title {
+    font-family: var(--font-heading--family);
+    font-size: clamp(1.25rem, 1.8vw, 1.55rem);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .header-logo--script .header-logo__title {
+    font-family: var(--font-signature--family, var(--font-heading--family));
+    font-style: var(--font-signature--style, normal);
+    font-weight: var(--font-signature--weight, 400);
+    font-size: clamp(1.85rem, 2.5vw, 2.3rem);
+    line-height: 1;
+    letter-spacing: 0;
+  }
+
+  .header-logo__subtitle {
+    font-family: var(--font-subheading--family);
+    font-size: 0.6rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-foreground-muted);
+    margin-block-start: 0.15rem;
+    white-space: nowrap;
+  }
+
+  @media screen and (max-width: 749px) {
+    .header-logo__subtitle {
+      display: none;
+    }
+  }
+
+  .header-logo__image {
+    object-fit: contain;
+    height: var(--header-logo-image-height-mobile);
+    width: var(--header-logo-image-width-mobile);
+
+    @media screen and (min-width: 750px) {
+      height: var(--header-logo-image-height);
+      width: var(--header-logo-image-width);
+    }
+  }
+
+  .header-logo__solid-header-image-container {
+    display: var(--header-logo-display, block);
+  }
+
+  .header-logo__transparent-header-image-container {
+    display: var(--header-logo-inverse-display, none);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.logo",
+  "tag": null,
+  "class": "header-logo",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:content.edit_logo_in_theme_settings"
+    },
+    {
+      "type": "text",
+      "id": "brand_wordmark",
+      "label": "t:ida_gallery.settings.brand_wordmark"
+    },
+    {
+      "type": "text",
+      "id": "brand_subtitle",
+      "label": "t:ida_gallery.settings.brand_subtitle"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_signature_script",
+      "label": "t:ida_gallery.settings.use_signature_script",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_maiolica_mark",
+      "label": "t:ida_gallery.settings.show_maiolica_mark",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "t:content.visibility"
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_logo_on_home_page",
+      "label": "t:settings.hide_logo_on_home_page",
+      "info": "t:info.hide_logo_on_home_page_help"
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding_desktop"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ]
+}
+{% endschema %}

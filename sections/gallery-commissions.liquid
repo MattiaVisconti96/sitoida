@@ -1,0 +1,489 @@
+{% comment %}
+  Section contract: Gallery Commissions & Private Studio Viewings (`sections/gallery-commissions.liquid`).
+  Dedicated section for sculptural commissions, interior architecture collaborations,
+  and private studio appointments, with smart contrast adaptation and IT/EN localization.
+  @example
+  <!-- Added via templates/index.json, templates/collection.json, or templates/page.atelier.json -->
+{% endcomment %}
+
+{% liquid
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+
+  assign eyebrow_text = section.settings.eyebrow
+  if eyebrow_text == blank
+    assign eyebrow_text = 'ida_gallery.commissions.eyebrow' | t
+  endif
+
+  assign heading_content = section.settings.heading
+  if heading_content == blank
+    assign heading_content = 'ida_gallery.commissions.heading_html' | t
+  endif
+
+  assign description_text = section.settings.description
+  if description_text == blank
+    assign description_text = 'ida_gallery.commissions.description' | t
+  endif
+
+  assign p1_title = section.settings.pillar_1_title
+  if p1_title == blank
+    assign p1_title = 'ida_gallery.commissions.pillar_1_title' | t
+  endif
+  assign p1_text = section.settings.pillar_1_text
+  if p1_text == blank
+    assign p1_text = 'ida_gallery.commissions.pillar_1_text' | t
+  endif
+
+  assign p2_title = section.settings.pillar_2_title
+  if p2_title == blank
+    assign p2_title = 'ida_gallery.commissions.pillar_2_title' | t
+  endif
+  assign p2_text = section.settings.pillar_2_text
+  if p2_text == blank
+    assign p2_text = 'ida_gallery.commissions.pillar_2_text' | t
+  endif
+
+  assign p3_title = section.settings.pillar_3_title
+  if p3_title == blank
+    assign p3_title = 'ida_gallery.commissions.pillar_3_title' | t
+  endif
+  assign p3_text = section.settings.pillar_3_text
+  if p3_text == blank
+    assign p3_text = 'ida_gallery.commissions.pillar_3_text' | t
+  endif
+
+  assign primary_label = section.settings.primary_label
+  if primary_label == blank
+    assign primary_label = 'ida_gallery.commissions.primary_cta' | t
+  endif
+
+  assign secondary_label = section.settings.secondary_label
+  if secondary_label == blank
+    assign secondary_label = 'ida_gallery.commissions.secondary_cta' | t
+  endif
+
+  assign caption_text = section.settings.caption_title
+  if caption_text == blank
+    assign caption_text = 'ida_gallery.commissions.frame_caption' | t
+  endif
+
+  assign primary_href = section.settings.primary_link | default: '/pages/contact'
+  assign secondary_href = section.settings.secondary_link | default: routes.collections_url
+%}
+
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+
+<section
+  id="GalleryCommissions-{{ section.id }}"
+  class="section section--{{ section.settings.section_width }} gallery-commissions spacing-style{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  style="{% render 'spacing-style', settings: section.settings %}"
+>
+  <div class="gallery-commissions__grid">
+    <div class="gallery-commissions__visual">
+      <figure class="gallery-commissions__figure">
+        <div class="gallery-commissions__media">
+          {% if section.settings.image != blank %}
+            {% assign img_alt = section.settings.image.alt | default: caption_text | escape %}
+            {{
+              section.settings.image
+              | image_url: width: 1200
+              | image_tag:
+                width: section.settings.image.width,
+                height: section.settings.image.height,
+                widths: '420, 680, 960, 1200',
+                sizes: '(min-width: 990px) 38vw, 92vw',
+                alt: img_alt,
+                loading: 'lazy',
+                class: 'gallery-commissions__img'
+            }}
+          {% else %}
+            {% render 'maiolica-ornament', variant: 'commission-glaze', class: 'gallery-commissions__fallback' %}
+          {% endif %}
+        </div>
+        <figcaption class="gallery-commissions__caption">{{ caption_text | escape }}</figcaption>
+      </figure>
+    </div>
+
+    <div class="gallery-commissions__content">
+      <div class="gallery-commissions__eyebrow">
+        {% render 'maiolica-ornament', variant: 'star', class: 'gallery-commissions__star' %}
+        <span>{{ eyebrow_text | escape }}</span>
+      </div>
+
+      <h2 class="gallery-commissions__heading h2">{{ heading_content }}</h2>
+      <p class="gallery-commissions__description">{{ description_text | escape }}</p>
+
+      <div class="gallery-commissions__pillars">
+        <div class="gallery-commissions__pillar">
+          <span class="gallery-commissions__pillar-marker gallery-commissions__pillar-marker--ochre" aria-hidden="true">I</span>
+          <div class="gallery-commissions__pillar-body">
+            <h3 class="gallery-commissions__pillar-title">{{ p1_title | escape }}</h3>
+            <p class="gallery-commissions__pillar-text">{{ p1_text | escape }}</p>
+          </div>
+        </div>
+
+        <div class="gallery-commissions__pillar">
+          <span class="gallery-commissions__pillar-marker gallery-commissions__pillar-marker--coral" aria-hidden="true">II</span>
+          <div class="gallery-commissions__pillar-body">
+            <h3 class="gallery-commissions__pillar-title">{{ p2_title | escape }}</h3>
+            <p class="gallery-commissions__pillar-text">{{ p2_text | escape }}</p>
+          </div>
+        </div>
+
+        <div class="gallery-commissions__pillar">
+          <span class="gallery-commissions__pillar-marker gallery-commissions__pillar-marker--ochre" aria-hidden="true">III</span>
+          <div class="gallery-commissions__pillar-body">
+            <h3 class="gallery-commissions__pillar-title">{{ p3_title | escape }}</h3>
+            <p class="gallery-commissions__pillar-text">{{ p3_text | escape }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="gallery-commissions__actions">
+        <a href="{{ primary_href }}" class="gallery-commissions__cta-primary">
+          {{ primary_label | escape }}
+        </a>
+        <a href="{{ secondary_href }}" class="gallery-commissions__cta-secondary">
+          {{ secondary_label | escape }}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .gallery-commissions__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(2rem, 4.5vw, 4.5rem);
+    align-items: center;
+    min-width: 0;
+  }
+
+  @media screen and (min-width: 900px) {
+    .gallery-commissions__grid {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    }
+  }
+
+  .gallery-commissions__figure {
+    margin: 0;
+    max-inline-size: 29rem;
+    margin-inline: auto;
+  }
+
+  .gallery-commissions__media {
+    aspect-ratio: 7 / 8;
+    overflow: hidden;
+    border-radius: 0.375rem;
+    border: 1px solid rgb(var(--color-border-rgb) / var(--opacity-20));
+    background-color: var(--color-maiolica-sand, #f3ece0);
+  }
+
+  .gallery-commissions__img,
+  .gallery-commissions__fallback {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .gallery-commissions__caption {
+    margin-block-start: 0.75rem;
+    font-size: var(--font-size--xs);
+    color: var(--color-foreground-muted);
+    letter-spacing: 0.02em;
+  }
+
+  .gallery-commissions__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+    min-width: 0;
+  }
+
+  .gallery-commissions__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-subheading--family);
+    font-size: var(--font-size--2xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-maiolica-ochre, #d4962a);
+  }
+
+  .gallery-commissions__star {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .gallery-commissions__heading {
+    margin: 0;
+    max-inline-size: 18ch;
+    color: var(--color-foreground);
+  }
+
+  .gallery-commissions__heading em {
+    font-style: italic;
+    color: var(--color-maiolica-ochre, #d4962a);
+  }
+
+  .gallery-commissions__description {
+    margin: 0;
+    max-inline-size: 52ch;
+    line-height: 1.65;
+    color: var(--color-foreground-subdued);
+  }
+
+  .gallery-commissions__pillars {
+    display: grid;
+    gap: 1rem;
+    width: 100%;
+    margin-block: 0.5rem;
+    padding-block: 1.25rem;
+    border-block: 1px solid rgb(var(--color-border-rgb) / var(--opacity-15));
+  }
+
+  .gallery-commissions__pillar {
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    gap: 0.75rem;
+    align-items: baseline;
+  }
+
+  .gallery-commissions__pillar-marker {
+    font-family: var(--font-heading--family);
+    font-style: italic;
+    font-size: 1.125rem;
+  }
+
+  .gallery-commissions__pillar-marker--ochre {
+    color: var(--color-maiolica-ochre, #d4962a);
+  }
+
+  .gallery-commissions__pillar-marker--coral {
+    color: var(--color-maiolica-coral, #c8523b);
+  }
+
+  .gallery-commissions__pillar-body {
+    min-width: 0;
+  }
+
+  .gallery-commissions__pillar-title {
+    margin: 0 0 0.2rem;
+    font-family: var(--font-subheading--family);
+    font-size: var(--font-size--sm);
+    font-weight: var(--font-subheading--weight);
+    color: var(--color-foreground);
+  }
+
+  .gallery-commissions__pillar-text {
+    margin: 0;
+    font-size: var(--font-size--sm);
+    line-height: 1.55;
+    color: var(--color-foreground-muted);
+  }
+
+  .gallery-commissions__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.875rem 1.25rem;
+    margin-block-start: 0.25rem;
+  }
+
+  .gallery-commissions__cta-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--minimum-touch-target, 44px);
+    padding-inline: 1.5rem;
+    padding-block: 0.85rem;
+    border-radius: var(--style-border-radius-buttons-primary);
+    background-color: var(--color-maiolica-ochre, #d4962a);
+    color: #132644;
+    font-family: var(--button-font-family-primary);
+    font-weight: 600;
+    font-size: var(--font-size--xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  .gallery-commissions__cta-primary:hover {
+    filter: brightness(1.06);
+  }
+
+  .gallery-commissions__cta-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--minimum-touch-target, 44px);
+    padding-inline: 1.35rem;
+    padding-block: 0.85rem;
+    border-radius: var(--style-border-radius-buttons-secondary);
+    border: 1px solid rgb(var(--color-foreground-rgb) / var(--opacity-40));
+    color: var(--color-foreground);
+    font-family: var(--button-font-family-secondary);
+    font-size: var(--font-size--xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  .gallery-commissions__cta-secondary:hover {
+    border-color: var(--color-foreground);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:ida_gallery.names.gallery_commissions",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:settings.image"
+    },
+    {
+      "type": "text",
+      "id": "caption_title",
+      "label": "t:ida_gallery.settings.caption_title",
+      "info": "t:ida_gallery.info.auto_localized"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:ida_gallery.settings.eyebrow",
+      "info": "t:ida_gallery.info.auto_localized"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "t:ida_gallery.settings.heading",
+      "info": "t:ida_gallery.info.auto_localized"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:ida_gallery.settings.description",
+      "info": "t:ida_gallery.info.auto_localized"
+    },
+    {
+      "type": "text",
+      "id": "pillar_1_title",
+      "label": "t:ida_gallery.settings.pillar_1_title",
+      "info": "t:ida_gallery.info.auto_localized"
+    },
+    {
+      "type": "textarea",
+      "id": "pillar_1_text",
+      "label": "t:ida_gallery.settings.pillar_1_text",
+      "info": "t:ida_gallery.info.auto_localized"
+    },
+    {
+      "type": "text",
+      "id": "pillar_2_title",
+      "label": "t:ida_gallery.settings.pillar_2_title",
+      "info": "t:ida_gallery.info.auto_localized"
+    },
+    {
+      "type": "textarea",
+      "id": "pillar_2_text",
+      "label": "t:ida_gallery.settings.pillar_2_text",
+      "info": "t:ida_gallery.info.auto_localized"
+    },
+    {
+      "type": "text",
+      "id": "pillar_3_title",
+      "label": "t:ida_gallery.settings.pillar_3_title",
+      "info": "t:ida_gallery.info.auto_localized"
+    },
+    {
+      "type": "textarea",
+      "id": "pillar_3_text",
+      "label": "t:ida_gallery.settings.pillar_3_text",
+      "info": "t:ida_gallery.info.auto_localized"
+    },
+    {
+      "type": "text",
+      "id": "primary_label",
+      "label": "t:ida_gallery.settings.primary_label",
+      "info": "t:ida_gallery.info.auto_localized"
+    },
+    {
+      "type": "url",
+      "id": "primary_link",
+      "label": "t:ida_gallery.settings.primary_link"
+    },
+    {
+      "type": "text",
+      "id": "secondary_label",
+      "label": "t:ida_gallery.settings.secondary_label",
+      "info": "t:ida_gallery.info.auto_localized"
+    },
+    {
+      "type": "url",
+      "id": "secondary_link",
+      "label": "t:ida_gallery.settings.secondary_link"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.section_width",
+      "options": [
+        {
+          "value": "page-width",
+          "label": "t:options.page"
+        },
+        {
+          "value": "full-width",
+          "label": "t:options.full"
+        }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:settings.background_color",
+      "default": "#132644"
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 76
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 76
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:ida_gallery.names.gallery_commissions",
+      "category": "t:categories.storytelling"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,165 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "blocks": {
+        "heading": {
+          "type": "text",
+          "name": "t:names.title",
+          "settings": {
+            "text": "<h1>{{ closest.page.title }}</h1>",
+            "width": "100%",
+            "max_width": "normal",
+            "alignment": "center",
+            "type_preset": "h1",
+            "font": "var(--font-heading--family)",
+            "line_height": "normal",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
+        },
+        "page-content": {
+          "type": "page-content",
+          "settings": {},
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "heading",
+        "page-content"
+      ],
+      "settings": {
+        "content_direction": "column",
+        "gap": 24,
+        "background_color": "{{ settings.color_palette.background }}",
+        "padding-block-start": 56,
+        "padding-block-end": 32
+      }
+    },
+    "atelier_bio": {
+      "type": "visconti-bio",
+      "settings": {
+        "show_tags": true,
+        "section_width": "page-width",
+        "background_color": "#122744",
+        "padding-block-start": 76,
+        "padding-block-end": 76
+      }
+    },
+    "atelier_process": {
+      "type": "maiolica-atelier",
+      "blocks": {
+        "step_1": {
+          "type": "step",
+          "settings": {
+            "step_number": "01",
+            "motif": "clay",
+            "accent_color": "cobalt"
+          }
+        },
+        "step_2": {
+          "type": "step",
+          "settings": {
+            "step_number": "02",
+            "motif": "glaze",
+            "accent_color": "ochre"
+          }
+        },
+        "step_3": {
+          "type": "step",
+          "settings": {
+            "step_number": "03",
+            "motif": "kiln",
+            "accent_color": "coral"
+          }
+        },
+        "step_4": {
+          "type": "step",
+          "settings": {
+            "step_number": "04",
+            "motif": "seal",
+            "accent_color": "cobalt"
+          }
+        }
+      },
+      "block_order": [
+        "step_1",
+        "step_2",
+        "step_3",
+        "step_4"
+      ],
+      "settings": {
+        "section_width": "page-width",
+        "background_color": "#FAF7F2",
+        "padding-block-start": 76,
+        "padding-block-end": 76
+      }
+    },
+    "atelier_criteria": {
+      "type": "visconti-criteria",
+      "blocks": {
+        "c1": {
+          "type": "criterion",
+          "settings": {}
+        },
+        "c2": {
+          "type": "criterion",
+          "settings": {}
+        },
+        "c3": {
+          "type": "criterion",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "settings": {
+        "section_width": "page-width",
+        "background_color": "#ECEEE9",
+        "padding-block-start": 72,
+        "padding-block-end": 72
+      }
+    },
+    "atelier_contact_cta": {
+      "type": "visconti-contact-cta",
+      "settings": {
+        "show_signature": true,
+        "brand_wordmark": "Visconti",
+        "whatsapp_url": "https://wa.me/393441780491",
+        "email_address": "viscontiida96@gmail.com",
+        "section_width": "page-width",
+        "background_color": "#FAF7F2",
+        "padding-block-start": 76,
+        "padding-block-end": 80
+      }
+    }
+  },
+  "order": [
+    "main",
+    "atelier_bio",
+    "atelier_process",
+    "atelier_criteria",
+    "atelier_contact_cta"
+  ]
+}

@@ -1,0 +1,262 @@
+{%- doc -%}
+  Renders decorative Mediterranean Maiolica geometric motifs, studio emblems,
+  and fine-art sculptural fallback illustrations in cobalt, solar ochre, and coral
+  (zero seasonal/holiday imagery — timeless Deruta & Vietri gallery aesthetic).
+  All decorative SVGs carry aria-hidden="true" and focusable="false".
+
+  @param {string} [variant] - 'star' | 'frieze' | 'hero-sculpture' | 'hero-plates-triptych' | 'equestria-plinth' | 'sample-vessel' | 'sample-tray' | 'sample-cup' | 'commission-glaze' | 'clay' | 'glaze' | 'kiln' | 'seal'
+  @param {string} [class] - Optional CSS class name for sizing/positioning
+
+  @example
+  {% render 'maiolica-ornament', variant: 'hero-plates-triptych', class: 'maiolica-hero__fallback-art' %}
+{%- enddoc -%}
+
+{% liquid
+  assign motif_variant = variant | default: 'star'
+  assign svg_class = 'maiolica-ornament maiolica-ornament--' | append: motif_variant
+  if class != blank
+    assign svg_class = svg_class | append: ' ' | append: class
+  endif
+%}
+
+{% case motif_variant %}
+  {% when 'star' %}
+    <svg
+      class="{{ svg_class }}"
+      viewBox="0 0 32 32"
+      width="20"
+      height="20"
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M16 1.5L19.4 12.6L30.5 16L19.4 19.4L16 30.5L12.6 19.4L1.5 16L12.6 12.6L16 1.5Z" fill="#1B4382"/>
+      <path d="M7.2 7.2L14.2 11.8L16 16L11.8 14.2L7.2 7.2ZM24.8 7.2L20.2 14.2L16 16L17.8 11.8L24.8 7.2ZM24.8 24.8L17.8 20.2L16 16L20.2 17.8L24.8 24.8ZM7.2 24.8L11.8 17.8L16 16L14.2 20.2L7.2 24.8Z" fill="#BF4330"/>
+      <circle cx="16" cy="16" r="3.4" fill="#D4962A"/>
+      <circle cx="16" cy="16" r="1.3" fill="#FAF7F2"/>
+    </svg>
+
+  {% when 'frieze' %}
+    <svg
+      class="{{ svg_class }}"
+      viewBox="0 0 1200 28"
+      width="1200"
+      height="28"
+      preserveAspectRatio="xMidYMid slice"
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <defs>
+        <pattern id="maiolica-tile-pattern" x="0" y="0" width="48" height="28" patternUnits="userSpaceOnUse">
+          <line x1="0" y1="1" x2="48" y2="1" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/>
+          <line x1="0" y1="27" x2="48" y2="27" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/>
+          <path d="M24 4L30 14L24 24L18 14Z" fill="#1B4382" fill-opacity="0.9"/>
+          <path d="M0 14L6 9L12 14L6 19Z" fill="#D4962A" fill-opacity="0.88"/>
+          <path d="M36 14L42 9L48 14L42 19Z" fill="#D4962A" fill-opacity="0.88"/>
+          <circle cx="24" cy="14" r="2.2" fill="#BF4330"/>
+          <circle cx="12" cy="6" r="1.2" fill="currentColor" fill-opacity="0.4"/>
+          <circle cx="36" cy="6" r="1.2" fill="currentColor" fill-opacity="0.4"/>
+          <circle cx="12" cy="22" r="1.2" fill="currentColor" fill-opacity="0.4"/>
+          <circle cx="36" cy="22" r="1.2" fill="currentColor" fill-opacity="0.4"/>
+        </pattern>
+      </defs>
+      <rect width="1200" height="28" fill="url(#maiolica-tile-pattern)"/>
+    </svg>
+
+  {% when 'hero-plates-triptych' %}
+    <svg
+      class="{{ svg_class }}"
+      viewBox="0 0 720 560"
+      width="720"
+      height="560"
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <!-- Left overlapping ceramic plate (Deruta Cobalt & Gold) -->
+      <g>
+        <circle cx="204" cy="290" r="144" fill="#FAF7F2" stroke="#1B4382" stroke-width="10"/>
+        <circle cx="204" cy="290" r="122" fill="#F4EDE1" stroke="#D4962A" stroke-width="2.5" stroke-dasharray="6 4"/>
+        <circle cx="204" cy="290" r="88" fill="#FAF7F2" stroke="#1B4382" stroke-width="2"/>
+        <!-- Olive branch & geometric motif -->
+        <path d="M148 290C168 258 240 258 260 290" stroke="#2A6B53" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M148 290C168 322 240 322 260 290" stroke="#1B4382" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="204" cy="290" r="18" fill="#D4962A"/>
+        <circle cx="204" cy="290" r="7" fill="#122744"/>
+      </g>
+
+      <!-- Right overlapping ceramic plate (Vietri Ochre & Cobalt Sea) -->
+      <g>
+        <circle cx="516" cy="292" r="144" fill="#FAF7F2" stroke="#122744" stroke-width="10"/>
+        <circle cx="516" cy="292" r="122" fill="#F1EEE7" stroke="#1B4382" stroke-width="3"/>
+        <path d="M432 296C460 264 494 322 522 292C550 262 578 310 600 292" stroke="#1B4382" stroke-width="6" stroke-linecap="round"/>
+        <path d="M442 326C472 302 510 344 540 322C566 304 584 328 594 320" stroke="#2A6B53" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="516" cy="236" r="22" fill="#D4962A"/>
+        <circle cx="478" cy="250" r="9" fill="#BF4330"/>
+      </g>
+
+      <!-- Center focal sculptural Maiolica plate (Coral Rim & Compass Star) -->
+      <g>
+        <circle cx="360" cy="272" r="182" fill="#0B192E" fill-opacity="0.28"/>
+        <circle cx="360" cy="264" r="178" fill="#FAF7F2" stroke="#BF4330" stroke-width="14"/>
+        <circle cx="360" cy="264" r="154" fill="#FAF7F2" stroke="#D4962A" stroke-width="2.5"/>
+        <circle cx="360" cy="264" r="134" fill="#F5EFE4" stroke="#1B4382" stroke-width="2" stroke-dasharray="4 6"/>
+        <!-- 8-point Maiolica botanical compass -->
+        <path d="M360 154L382 242L470 264L382 286L360 374L338 286L250 264L338 242L360 154Z" fill="#1B4382"/>
+        <path d="M292 196L348 244L360 264L340 252L292 196ZM428 196L380 252L360 264L372 244L428 196ZM428 332L372 284L360 264L380 276L428 332ZM292 332L340 276L360 264L348 284L292 332Z" fill="#BF4330"/>
+        <!-- Leaves & berries around central medallion -->
+        <ellipse cx="360" cy="180" rx="8" ry="16" fill="#2A6B53"/>
+        <ellipse cx="360" cy="348" rx="8" ry="16" fill="#2A6B53"/>
+        <ellipse cx="276" cy="264" rx="16" ry="8" fill="#2A6B53"/>
+        <ellipse cx="444" cy="264" rx="16" ry="8" fill="#2A6B53"/>
+        <circle cx="360" cy="264" r="36" fill="#FAF7F2" stroke="#D4962A" stroke-width="4"/>
+        <circle cx="360" cy="264" r="18" fill="#D4962A"/>
+        <circle cx="360" cy="264" r="7" fill="#122744"/>
+      </g>
+    </svg>
+
+  {% when 'hero-sculpture' %}
+    <svg
+      class="{{ svg_class }}"
+      viewBox="0 0 640 800"
+      width="640"
+      height="800"
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <rect width="640" height="800" fill="#F1EEE7"/>
+      <path d="M96 740V324C96 200.3 196.3 100 320 100C443.7 100 544 200.3 544 324V740H96Z" fill="#FAF7F2" stroke="#DDD6C8" stroke-width="2"/>
+      <circle cx="388" cy="248" r="78" fill="#D4962A" fill-opacity="0.22"/>
+      <circle cx="388" cy="248" r="52" fill="#D4962A" fill-opacity="0.38"/>
+      <path d="M214 210L221 231L242 238L221 245L214 266L207 245L186 238L207 231L214 210Z" fill="#1B4382" fill-opacity="0.85"/>
+      <circle cx="214" cy="238" r="4" fill="#BF4330"/>
+      <path d="M168 652H472L492 740H148L168 652Z" fill="#E6DFD2"/>
+      <rect x="196" y="636" width="248" height="18" rx="2" fill="#D8CFBE"/>
+      <path
+        d="M282 252H358L348 310C412 338 446 402 438 482C430 558 382 614 356 636H284C258 614 210 558 202 482C194 402 228 338 292 310L282 252Z"
+        fill="#1B4382"
+      />
+      <path d="M286 292C228 292 186 342 194 400C200 442 232 456 250 456" stroke="#122744" stroke-width="16" stroke-linecap="round"/>
+      <path d="M354 292C412 292 454 342 446 400C440 442 408 456 390 456" stroke="#122744" stroke-width="16" stroke-linecap="round"/>
+      <path d="M208 446C248 424 292 468 320 446C348 424 392 468 432 446" stroke="#FAF7F2" stroke-width="10" stroke-linecap="round"/>
+      <path d="M205 486C252 512 388 512 435 486" stroke="#D4962A" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="320" cy="390" r="34" fill="#FAF7F2"/>
+      <path d="M320 362L327 383L348 390L327 397L320 418L313 397L292 390L313 383L320 362Z" fill="#BF4330"/>
+      <circle cx="320" cy="390" r="7" fill="#1B4382"/>
+      <circle cx="426" cy="596" r="40" fill="#BF4330"/>
+      <path d="M402 584C414 572 436 572 448 584" stroke="#FAF7F2" stroke-opacity="0.65" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="320" cy="252" rx="38" ry="8" fill="#D4962A"/>
+    </svg>
+
+  {% when 'equestria-plinth' %}
+    <svg class="{{ svg_class }}" viewBox="0 0 640 360" width="640" height="360" fill="none" aria-hidden="true" focusable="false">
+      <rect width="640" height="360" fill="#1B4382"/>
+      <rect width="640" height="360" fill="url(#equestria-glow)" fill-opacity="0.45"/>
+      <defs>
+        <radialGradient id="equestria-glow" cx="50%" cy="42%" r="55%">
+          <stop offset="0%" stop-color="#4B7BC2"/>
+          <stop offset="100%" stop-color="#122744"/>
+        </radialGradient>
+      </defs>
+      <!-- Exhibition pedestal -->
+      <rect x="242" y="246" width="156" height="114" fill="#FAF7F2"/>
+      <rect x="234" y="242" width="172" height="8" fill="#DDD6C8"/>
+      <!-- Abstract sculptural white stoneware form ("Equestria") -->
+      <path d="M294 242C282 214 274 176 292 142C304 118 326 98 348 82C354 106 346 132 362 148C378 164 382 198 364 224L352 242H294Z" fill="#FAF7F2"/>
+      <path d="M312 128C294 128 278 144 274 166C286 164 298 158 310 148" fill="#E6DFD2"/>
+      <circle cx="320" cy="182" r="24" stroke="#D4962A" stroke-opacity="0.45" stroke-width="2"/>
+      <path d="M84 56H156M84 68H132" stroke="#FAF7F2" stroke-opacity="0.35" stroke-width="2" stroke-linecap="round"/>
+      <path d="M484 56H556M508 68H556" stroke="#FAF7F2" stroke-opacity="0.35" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+
+  {% when 'sample-vessel' %}
+    <svg class="{{ svg_class }}" viewBox="0 0 400 320" width="400" height="320" fill="none" aria-hidden="true" focusable="false">
+      <rect width="400" height="320" fill="#F1F2ED"/>
+      <ellipse cx="200" cy="264" rx="72" ry="12" fill="#D8D9D0"/>
+      <path d="M168 92H232L224 126C262 142 280 180 274 222C269 252 240 264 200 264C160 264 131 252 126 222C120 180 138 142 176 126L168 92Z" fill="#FAF7F2" stroke="#122744" stroke-width="3"/>
+      <path d="M138 192C162 176 238 208 262 192" stroke="#D4962A" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="200" cy="162" r="14" fill="#1B4382"/>
+      <circle cx="200" cy="162" r="5" fill="#D4962A"/>
+    </svg>
+
+  {% when 'sample-tray' %}
+    <svg class="{{ svg_class }}" viewBox="0 0 400 320" width="400" height="320" fill="none" aria-hidden="true" focusable="false">
+      <rect width="400" height="320" fill="#F1F2ED"/>
+      <circle cx="200" cy="162" r="106" fill="#FAF7F2" stroke="#1B4382" stroke-width="10"/>
+      <circle cx="200" cy="162" r="84" stroke="#D4962A" stroke-width="2.5"/>
+      <path d="M200 100L214 148L262 162L214 176L200 224L186 176L138 162L186 148L200 100Z" fill="#1B4382"/>
+      <circle cx="200" cy="162" r="16" fill="#BF4330"/>
+      <circle cx="200" cy="162" r="6" fill="#FAF7F2"/>
+    </svg>
+
+  {% when 'sample-cup' %}
+    <svg class="{{ svg_class }}" viewBox="0 0 400 320" width="400" height="320" fill="none" aria-hidden="true" focusable="false">
+      <rect width="400" height="320" fill="#F1F2ED"/>
+      <ellipse cx="195" cy="254" rx="58" ry="10" fill="#D8D9D0"/>
+      <path d="M138 106H252L242 222C239 242 220 254 195 254C170 254 151 242 148 222L138 106Z" fill="#BF4330"/>
+      <path d="M250 132C280 132 292 152 288 176C284 196 266 204 246 202" stroke="#BF4330" stroke-width="12" stroke-linecap="round"/>
+      <rect x="138" y="106" width="114" height="14" fill="#122744"/>
+      <path d="M156 172C176 156 214 188 234 172" stroke="#FAF7F2" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="195" cy="148" r="11" fill="#D4962A"/>
+    </svg>
+
+  {% when 'commission-glaze' %}
+    <svg
+      class="{{ svg_class }}"
+      viewBox="0 0 560 640"
+      width="560"
+      height="640"
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <rect width="560" height="640" fill="#EFEBE2"/>
+      <rect x="72" y="84" width="240" height="240" rx="4" fill="#FAF7F2" stroke="#DDD6C8" stroke-width="2"/>
+      <circle cx="192" cy="204" r="82" stroke="#1B4382" stroke-width="14"/>
+      <path d="M192 112L212 184L284 204L212 224L192 296L172 224L100 204L172 184L192 112Z" fill="#1B4382"/>
+      <circle cx="192" cy="204" r="18" fill="#D4962A"/>
+      <rect x="248" y="216" width="240" height="240" rx="4" fill="#BF4330"/>
+      <path d="M288 416V326C288 281.8 323.8 246 368 246C412.2 246 448 281.8 448 326V416H288Z" fill="#FAF7F2" fill-opacity="0.92"/>
+      <circle cx="368" cy="332" r="36" fill="#1B4382"/>
+      <circle cx="368" cy="332" r="14" fill="#D4962A"/>
+      <rect x="112" y="368" width="200" height="188" rx="4" fill="#122744"/>
+      <circle cx="212" cy="462" r="56" fill="#D4962A"/>
+      <path d="M168 462C186 438 238 438 256 462C238 486 186 486 168 462Z" fill="#FAF7F2"/>
+      <circle cx="212" cy="462" r="10" fill="#BF4330"/>
+    </svg>
+
+  {% when 'clay' %}
+    <svg class="{{ svg_class }}" viewBox="0 0 48 48" width="40" height="40" fill="none" aria-hidden="true" focusable="false">
+      <circle cx="24" cy="24" r="22" stroke="currentColor" stroke-opacity="0.18" stroke-width="1.2"/>
+      <path d="M18 12H30L28 19C33 21.5 36 26.5 35 32.5C34.2 37.5 30.5 40 28 41H20C17.5 40 13.8 37.5 13 32.5C12 26.5 15 21.5 20 19L18 12Z" stroke="#1B4382" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M15 29C19.5 26.5 28.5 31.5 33 29" stroke="#BF4330" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="24" cy="23" r="2.2" fill="#D4962A"/>
+    </svg>
+
+  {% when 'glaze' %}
+    <svg class="{{ svg_class }}" viewBox="0 0 48 48" width="40" height="40" fill="none" aria-hidden="true" focusable="false">
+      <circle cx="24" cy="24" r="22" stroke="currentColor" stroke-opacity="0.18" stroke-width="1.2"/>
+      <path d="M24 9L27.5 20.5L39 24L27.5 27.5L24 39L20.5 27.5L9 24L20.5 20.5L24 9Z" stroke="#1B4382" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="24" cy="24" r="4.5" fill="#D4962A"/>
+      <circle cx="15" cy="15" r="2" fill="#BF4330"/>
+      <circle cx="33" cy="33" r="2" fill="#BF4330"/>
+    </svg>
+
+  {% when 'kiln' %}
+    <svg class="{{ svg_class }}" viewBox="0 0 48 48" width="40" height="40" fill="none" aria-hidden="true" focusable="false">
+      <circle cx="24" cy="24" r="22" stroke="currentColor" stroke-opacity="0.18" stroke-width="1.2"/>
+      <path d="M13 37V23C13 16.9 17.9 12 24 12C30.1 12 35 16.9 35 23V37H13Z" stroke="#1B4382" stroke-width="1.8"/>
+      <path d="M24 19C26.8 22.5 29 25.2 29 28.5C29 31.3 26.8 33.5 24 33.5C21.2 33.5 19 31.3 19 28.5C19 25.2 21.2 22.5 24 19Z" fill="#BF4330" fill-opacity="0.88"/>
+      <circle cx="24" cy="29.5" r="2.2" fill="#D4962A"/>
+    </svg>
+
+  {% when 'seal' %}
+    <svg class="{{ svg_class }}" viewBox="0 0 48 48" width="40" height="40" fill="none" aria-hidden="true" focusable="false">
+      <circle cx="24" cy="24" r="22" stroke="currentColor" stroke-opacity="0.18" stroke-width="1.2"/>
+      <path d="M24 10L38 24L24 38L10 24L24 10Z" stroke="#1B4382" stroke-width="1.8"/>
+      <circle cx="24" cy="24" r="6" stroke="#D4962A" stroke-width="1.8"/>
+      <circle cx="24" cy="24" r="2.2" fill="#BF4330"/>
+    </svg>
+{% endcase %}

@@ -1,0 +1,184 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "maiolica_hero": {
+      "type": "maiolica-hero",
+      "settings": {
+        "primary_link": "shopify://collections/all",
+        "secondary_link": "#ViscontiCriteria",
+        "show_highlights": false,
+        "frame_style": "triptych",
+        "show_maiolica_border": false,
+        "section_width": "page-width",
+        "background_color": "#122744",
+        "padding-block-start": 56,
+        "padding-block-end": 56
+      }
+    },
+    "visconti_pillars": {
+      "type": "visconti-pillars-bar",
+      "blocks": {
+        "pillar_1": {
+          "type": "pillar",
+          "settings": {}
+        },
+        "pillar_2": {
+          "type": "pillar",
+          "settings": {}
+        },
+        "pillar_3": {
+          "type": "pillar",
+          "settings": {}
+        },
+        "pillar_4": {
+          "type": "pillar",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "pillar_1",
+        "pillar_2",
+        "pillar_3",
+        "pillar_4"
+      ],
+      "settings": {
+        "section_width": "page-width",
+        "background_color": "#FFFFFF",
+        "padding-block-start": 0,
+        "padding-block-end": 0
+      }
+    },
+    "visconti_catalog": {
+      "type": "visconti-catalog",
+      "settings": {
+        "collection": "all",
+        "max_products": 9,
+        "columns": 3,
+        "show_filters": true,
+        "show_edition_bar": true,
+        "default_edition_size": 7,
+        "section_width": "page-width",
+        "background_color": "#FAF7F2",
+        "padding-block-start": 64,
+        "padding-block-end": 72
+      }
+    },
+    "visconti_bio": {
+      "type": "visconti-bio",
+      "settings": {
+        "show_tags": true,
+        "section_width": "page-width",
+        "background_color": "#122744",
+        "padding-block-start": 76,
+        "padding-block-end": 76
+      }
+    },
+    "maiolica_atelier": {
+      "type": "maiolica-atelier",
+      "blocks": {
+        "step_1": {
+          "type": "step",
+          "settings": {
+            "step_number": "01",
+            "motif": "clay",
+            "accent_color": "cobalt"
+          }
+        },
+        "step_2": {
+          "type": "step",
+          "settings": {
+            "step_number": "02",
+            "motif": "glaze",
+            "accent_color": "ochre"
+          }
+        },
+        "step_3": {
+          "type": "step",
+          "settings": {
+            "step_number": "03",
+            "motif": "kiln",
+            "accent_color": "coral"
+          }
+        },
+        "step_4": {
+          "type": "step",
+          "settings": {
+            "step_number": "04",
+            "motif": "seal",
+            "accent_color": "cobalt"
+          }
+        }
+      },
+      "block_order": [
+        "step_1",
+        "step_2",
+        "step_3",
+        "step_4"
+      ],
+      "settings": {
+        "section_width": "page-width",
+        "background_color": "#FAF7F2",
+        "padding-block-start": 72,
+        "padding-block-end": 72
+      }
+    },
+    "visconti_criteria": {
+      "type": "visconti-criteria",
+      "blocks": {
+        "c1": {
+          "type": "criterion",
+          "settings": {}
+        },
+        "c2": {
+          "type": "criterion",
+          "settings": {}
+        },
+        "c3": {
+          "type": "criterion",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "settings": {
+        "section_width": "page-width",
+        "background_color": "#ECEEE9",
+        "padding-block-start": 72,
+        "padding-block-end": 72
+      }
+    },
+    "visconti_contact_cta": {
+      "type": "visconti-contact-cta",
+      "settings": {
+        "show_signature": true,
+        "brand_wordmark": "Visconti",
+        "whatsapp_url": "https://wa.me/393441780491",
+        "email_address": "viscontiida96@gmail.com",
+        "section_width": "page-width",
+        "background_color": "#FAF7F2",
+        "padding-block-start": 80,
+        "padding-block-end": 84
+      }
+    }
+  },
+  "order": [
+    "maiolica_hero",
+    "visconti_pillars",
+    "visconti_catalog",
+    "visconti_bio",
+    "maiolica_atelier",
+    "visconti_criteria",
+    "visconti_contact_cta"
+  ]
+}

@@ -1,0 +1,443 @@
+{% comment %}
+  Section contract: Maiolica Atelier Process (`sections/maiolica-atelier.liquid`).
+  Editorial craftsmanship storytelling region presenting the studio's sculptural
+  ceramic and Mediterranean Maiolica process across numbered cards with custom emblems.
+  @example
+  <!-- Added via templates/index.json or templates/page.atelier.json -->
+{% endcomment %}
+
+{% liquid
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+
+  assign eyebrow_text = section.settings.eyebrow
+  if eyebrow_text == blank
+    assign eyebrow_text = 'ida_gallery.atelier.eyebrow' | t
+  endif
+
+  assign heading_content = section.settings.heading
+  if heading_content == blank
+    assign heading_content = 'ida_gallery.atelier.heading_html' | t
+  endif
+
+  assign subheading_text = section.settings.description
+  if subheading_text == blank
+    assign subheading_text = 'ida_gallery.atelier.subheading' | t
+  endif
+%}
+
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+
+<section
+  id="MaiolicaAtelier-{{ section.id }}"
+  class="section section--{{ section.settings.section_width }} maiolica-atelier spacing-style{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  style="{% render 'spacing-style', settings: section.settings %}"
+>
+  <header class="maiolica-atelier__header">
+    <div class="maiolica-atelier__eyebrow">
+      {% render 'maiolica-ornament', variant: 'star', class: 'maiolica-atelier__eyebrow-mark' %}
+      <span>{{ eyebrow_text | escape }}</span>
+    </div>
+    <h2 class="maiolica-atelier__heading h2">{{ heading_content }}</h2>
+    <p class="maiolica-atelier__subheading">{{ subheading_text | escape }}</p>
+  </header>
+
+  <div class="maiolica-atelier__steps">
+    {% for block in section.blocks %}
+      {% liquid
+        assign step_idx = forloop.index
+        if step_idx > 4
+          assign fallback_idx = 4
+        else
+          assign fallback_idx = step_idx
+        endif
+
+        assign default_title_key = 'ida_gallery.atelier.step_' | append: fallback_idx | append: '_title'
+        assign default_text_key = 'ida_gallery.atelier.step_' | append: fallback_idx | append: '_text'
+
+        assign step_title = block.settings.title
+        if step_title == blank
+          assign step_title = default_title_key | t
+        endif
+
+        assign step_body = block.settings.text
+        if step_body == blank
+          assign step_body = default_text_key | t
+        endif
+
+        assign step_num = block.settings.step_number
+        if step_num == blank
+          assign step_num = '0' | append: step_idx
+        endif
+      %}
+
+      <article
+        class="maiolica-atelier__card maiolica-atelier__card--{{ block.settings.accent_color }}"
+        {{ block.shopify_attributes }}
+      >
+        {% if block.settings.image != blank %}
+          <div class="maiolica-atelier__card-media">
+            {% assign step_alt = block.settings.image.alt | default: step_title | escape %}
+            {{
+              block.settings.image
+              | image_url: width: 720
+              | image_tag:
+                width: block.settings.image.width,
+                height: block.settings.image.height,
+                widths: '360, 540, 720',
+                sizes: '(min-width: 990px) 23vw, (min-width: 750px) 46vw, 92vw',
+                alt: step_alt,
+                loading: 'lazy',
+                class: 'maiolica-atelier__card-img'
+            }}
+          </div>
+        {% endif %}
+
+        <div class="maiolica-atelier__card-top">
+          <span class="maiolica-atelier__number">{{ step_num | escape }}</span>
+          {% render 'maiolica-ornament', variant: block.settings.motif, class: 'maiolica-atelier__emblem' %}
+        </div>
+
+        <h3 class="maiolica-atelier__card-title h4">{{ step_title | escape }}</h3>
+        <p class="maiolica-atelier__card-text">{{ step_body | escape }}</p>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+{% stylesheet %}
+  .maiolica-atelier__header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.85rem;
+    margin-block-end: clamp(2.25rem, 4vw, 3.5rem);
+  }
+
+  .maiolica-atelier__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-subheading--family);
+    font-size: var(--font-size--2xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-maiolica-cobalt, var(--color-foreground));
+  }
+
+  .maiolica-atelier__eyebrow-mark {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .maiolica-atelier__heading {
+    margin: 0;
+    max-inline-size: 20ch;
+  }
+
+  .maiolica-atelier__heading em {
+    font-style: italic;
+    color: var(--color-maiolica-cobalt, var(--color-foreground));
+  }
+
+  .maiolica-atelier__subheading {
+    margin: 0;
+    max-inline-size: 56ch;
+    color: var(--color-foreground-subdued);
+    line-height: 1.6;
+  }
+
+  .maiolica-atelier__steps {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    min-width: 0;
+  }
+
+  @media screen and (min-width: 750px) {
+    .maiolica-atelier__steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+  }
+
+  @media screen and (min-width: 1080px) {
+    .maiolica-atelier__steps {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .maiolica-atelier__card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    padding: 1.65rem 1.5rem;
+    background-color: var(--color-background);
+    border: 1px solid rgb(var(--color-border-rgb) / var(--opacity-15));
+    border-block-start-width: 3px;
+    border-radius: 0.25rem;
+    min-width: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .maiolica-atelier__card {
+      transition: transform 0.25s var(--ease-out-quad);
+    }
+
+    .maiolica-atelier__card:hover {
+      transform: translateY(-3px);
+    }
+  }
+
+  .maiolica-atelier__card--cobalt {
+    border-block-start-color: var(--color-maiolica-cobalt, #1b4382);
+  }
+
+  .maiolica-atelier__card--ochre {
+    border-block-start-color: var(--color-maiolica-ochre, #d4962a);
+  }
+
+  .maiolica-atelier__card--coral {
+    border-block-start-color: var(--color-maiolica-coral, #c8523b);
+  }
+
+  .maiolica-atelier__card-media {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 0.2rem;
+    margin-block-end: 0.35rem;
+    background-color: var(--color-maiolica-sand, #f3ece0);
+  }
+
+  .maiolica-atelier__card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .maiolica-atelier__card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .maiolica-atelier__number {
+    font-family: var(--font-heading--family);
+    font-size: 1.5rem;
+    font-style: italic;
+    color: var(--color-foreground-muted);
+  }
+
+  .maiolica-atelier__emblem {
+    width: 2.35rem;
+    height: 2.35rem;
+    flex-shrink: 0;
+    color: var(--color-foreground);
+  }
+
+  .maiolica-atelier__card-title {
+    margin: 0;
+    line-height: 1.25;
+  }
+
+  .maiolica-atelier__card-text {
+    margin: 0;
+    font-size: var(--font-size--sm);
+    line-height: 1.65;
+    color: var(--color-foreground-subdued);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:ida_gallery.names.maiolica_atelier",
+  "max_blocks": 6,
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:ida_gallery.settings.eyebrow",
+      "info": "t:ida_gallery.info.auto_localized"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "t:ida_gallery.settings.heading",
+      "info": "t:ida_gallery.info.auto_localized"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:ida_gallery.settings.description",
+      "info": "t:ida_gallery.info.auto_localized"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.section_width",
+      "options": [
+        {
+          "value": "page-width",
+          "label": "t:options.page"
+        },
+        {
+          "value": "full-width",
+          "label": "t:options.full"
+        }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:settings.background_color",
+      "default": "#F4EDE1"
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "t:ida_gallery.names.maiolica_step",
+      "settings": [
+        {
+          "type": "text",
+          "id": "step_number",
+          "label": "t:ida_gallery.settings.step_number"
+        },
+        {
+          "type": "select",
+          "id": "motif",
+          "label": "t:ida_gallery.settings.motif",
+          "options": [
+            {
+              "value": "clay",
+              "label": "t:ida_gallery.options.motif_clay"
+            },
+            {
+              "value": "glaze",
+              "label": "t:ida_gallery.options.motif_glaze"
+            },
+            {
+              "value": "kiln",
+              "label": "t:ida_gallery.options.motif_kiln"
+            },
+            {
+              "value": "seal",
+              "label": "t:ida_gallery.options.motif_seal"
+            }
+          ],
+          "default": "clay"
+        },
+        {
+          "type": "select",
+          "id": "accent_color",
+          "label": "t:ida_gallery.settings.accent_color",
+          "options": [
+            {
+              "value": "cobalt",
+              "label": "t:ida_gallery.options.accent_cobalt"
+            },
+            {
+              "value": "ochre",
+              "label": "t:ida_gallery.options.accent_ochre"
+            },
+            {
+              "value": "coral",
+              "label": "t:ida_gallery.options.accent_coral"
+            }
+          ],
+          "default": "cobalt"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:settings.image"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:ida_gallery.settings.title",
+          "info": "t:ida_gallery.info.auto_localized"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "t:ida_gallery.settings.text",
+          "info": "t:ida_gallery.info.auto_localized"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:ida_gallery.names.maiolica_atelier",
+      "category": "t:categories.storytelling",
+      "blocks": {
+        "step_1": {
+          "type": "step",
+          "settings": {
+            "step_number": "01",
+            "motif": "clay",
+            "accent_color": "cobalt"
+          }
+        },
+        "step_2": {
+          "type": "step",
+          "settings": {
+            "step_number": "02",
+            "motif": "glaze",
+            "accent_color": "ochre"
+          }
+        },
+        "step_3": {
+          "type": "step",
+          "settings": {
+            "step_number": "03",
+            "motif": "kiln",
+            "accent_color": "coral"
+          }
+        },
+        "step_4": {
+          "type": "step",
+          "settings": {
+            "step_number": "04",
+            "motif": "seal",
+            "accent_color": "cobalt"
+          }
+        }
+      },
+      "block_order": ["step_1", "step_2", "step_3", "step_4"]
+    }
+  ]
+}
+{% endschema %}

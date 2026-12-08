@@ -1,0 +1,904 @@
+{% comment %}
+  Section contract: Visconti Filterable Edition Catalog (`sections/visconti-catalog.liquid`).
+  Hybrid gallery catalog featuring live category filter pills, a "Ready to ship only"
+  toggle, 1px-bordered ceramic artwork cards, variant/decor thumbnail previews,
+  segmented limited-edition availability bars, and direct navigation to product pages.
+  Includes curated non-seasonal Deruta/Vietri onboarding preview cards when the store
+  has zero products yet.
+  @example
+  <!-- Added via templates/index.json -->
+{% endcomment %}
+
+{% liquid
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+
+  assign target_collection = section.settings.collection
+  if target_collection == blank
+    assign target_collection = collections['all']
+  endif
+
+  assign products_source = target_collection.products
+  assign has_real_products = false
+  if target_collection != blank and target_collection.products_count > 0
+    assign has_real_products = true
+  elsif shop.products_count > 0 and collections['all'].products_count > 0
+    assign target_collection = collections['all']
+    assign products_source = target_collection.products
+    assign has_real_products = true
+  endif
+
+  assign eyebrow_text = section.settings.eyebrow
+  if eyebrow_text == blank
+    assign eyebrow_text = 'ida_gallery.catalog.eyebrow' | t
+  endif
+
+  assign heading_text = section.settings.heading
+  if heading_text == blank
+    assign heading_text = 'ida_gallery.catalog.heading' | t
+  endif
+
+  assign description_text = section.settings.description
+  if description_text == blank
+    assign description_text = 'ida_gallery.catalog.description' | t
+  endif
+
+  assign max_items = section.settings.max_products | default: 9
+  assign default_segments = section.settings.default_edition_size | default: 7
+
+  assign product_types_csv = ''
+  if has_real_products
+    for prod in products_source limit: max_items
+      if prod.type != blank
+        assign type_token = '|' | append: prod.type | append: '|'
+        unless product_types_csv contains type_token
+          assign product_types_csv = product_types_csv | append: type_token
+        endunless
+      endif
+    endfor
+  endif
+  assign product_types = product_types_csv | split: '|' | compact
+%}
+
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+
+<visconti-catalog
+  id="ViscontiCatalog-{{ section.id }}"
+  class="section section--{{ section.settings.section_width }} visconti-catalog spacing-style{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  style="
+    {% render 'spacing-style', settings: section.settings %}
+    --visconti-catalog-cols: {{ section.settings.columns | default: 3 }};
+  "
+  data-section-id="{{ section.id }}"
+>
+  <header class="visconti-catalog__header">
+    <span class="visconti-catalog__eyebrow">{{ eyebrow_text | escape }}</span>
+    <h2 class="visconti-catalog__heading h2">{{ heading_text | escape }}</h2>
+    <p class="visconti-catalog__description">{{ description_text | escape }}</p>
+  </header>
+
+  {% if section.settings.show_filters %}
+    <div class="visconti-catalog__toolbar" role="region" aria-label="{{ heading_text | escape }}">
+      <div class="visconti-catalog__pills" role="group" aria-label="{{ 'ida_gallery.catalog.eyebrow' | t }}">
+        <button
+          type="button"
+          class="visconti-catalog__pill is-active"
+          data-filter-type="all"
+          aria-pressed="true"
+        >
+          {{ 'ida_gallery.catalog.filter_all' | t }}
+        </button>
+
+        {% if has_real_products %}
+          {% for ptype in product_types %}
+            {% if ptype != blank %}
+              {% assign ptype_handle = ptype | handleize %}
+              <button
+                type="button"
+                class="visconti-catalog__pill"
+                data-filter-type="{{ ptype_handle }}"
+                aria-pressed="false"
+              >
+                {{ ptype | escape }}
+              </button>
+            {% endif %}
+          {% endfor %}
+        {% else %}
+          {% assign s1_type = 'ida_gallery.catalog.sample_1_type' | t %}
+          {% assign s2_type = 'ida_gallery.catalog.sample_2_type' | t %}
+          {% assign s3_type = 'ida_gallery.catalog.sample_3_type' | t %}
+          <button type="button" class="visconti-catalog__pill" data-filter-type="{{ s1_type | handleize }}" aria-pressed="false">
+            {{ s1_type | escape }}
+          </button>
+          <button type="button" class="visconti-catalog__pill" data-filter-type="{{ s2_type | handleize }}" aria-pressed="false">
+            {{ s2_type | escape }}
+          </button>
+          <button type="button" class="visconti-catalog__pill" data-filter-type="{{ s3_type | handleize }}" aria-pressed="false">
+            {{ s3_type | escape }}
+          </button>
+        {% endif %}
+      </div>
+
+      <label class="visconti-catalog__ready-toggle">
+        <input type="checkbox" class="visconti-catalog__ready-checkbox" data-ready-toggle>
+        <span>{{ 'ida_gallery.catalog.only_ready' | t }}</span>
+      </label>
+    </div>
+  {% endif %}
+
+  <div class="visconti-catalog__grid">
+    {% if has_real_products %}
+      {% for product in products_source limit: max_items %}
+        {% liquid
+          assign current_variant = product.selected_or_first_available_variant
+          assign is_ready = false
+          assign is_last_pieces = false
+
+          if product.available
+            assign is_ready = true
+            if current_variant.inventory_management == 'shopify' and current_variant.inventory_quantity > 0 and current_variant.inventory_quantity <= 2
+              assign is_last_pieces = true
+            endif
+          endif
+
+          assign ptype_handle = product.type | default: 'opere' | handleize
+          assign dimensions_val = product.metafields.custom.dimensioni.value
+          assign edition_total = product.metafields.custom.edizione_totale.value | default: default_segments | plus: 0
+          if edition_total < 1
+            assign edition_total = default_segments
+          elsif edition_total > 12
+            assign edition_total = 12
+          endif
+
+          assign active_segments = 0
+          if is_ready
+            if current_variant.inventory_management == 'shopify' and current_variant.inventory_quantity > 0
+              assign active_segments = current_variant.inventory_quantity | at_most: edition_total
+            else
+              assign active_segments = 1
+            endif
+          endif
+
+          assign active_variant_label = ''
+          if product.has_only_default_variant == false and current_variant != blank
+            assign active_variant_label = current_variant.title
+          endif
+        %}
+
+        <article
+          class="visconti-card"
+          data-card-type="{{ ptype_handle }}"
+          data-card-ready="{% if is_ready %}true{% else %}false{% endif %}"
+        >
+          <a href="{{ product.url }}" class="visconti-card__media" aria-label="{{ product.title | escape }}">
+            <span class="visconti-card__badge{% if is_last_pieces %} visconti-card__badge--coral{% elsif is_ready %} visconti-card__badge--navy{% else %} visconti-card__badge--muted{% endif %}">
+              {%- if is_last_pieces -%}
+                {{ 'ida_gallery.catalog.badge_last' | t }}
+              {%- elsif is_ready -%}
+                {{ 'ida_gallery.catalog.badge_ready' | t }}
+              {%- else -%}
+                {{ 'ida_gallery.catalog.badge_order' | t }}
+              {%- endif -%}
+            </span>
+
+            {% if product.featured_image != blank %}
+              {% assign img_alt = product.featured_image.alt | default: product.title | escape %}
+              {{
+                product.featured_image
+                | image_url: width: 900
+                | image_tag:
+                  width: product.featured_image.width,
+                  height: product.featured_image.height,
+                  widths: '360, 540, 720, 900',
+                  sizes: '(min-width: 990px) 30vw, (min-width: 640px) 46vw, 92vw',
+                  alt: img_alt,
+                  loading: 'lazy',
+                  class: 'visconti-card__img'
+              }}
+            {% else %}
+              {% render 'maiolica-ornament', variant: 'sample-tray', class: 'visconti-card__img' %}
+            {% endif %}
+          </a>
+
+          <div class="visconti-card__body">
+            <h3 class="visconti-card__title">
+              <a href="{{ product.url }}">{{ product.title | escape }}</a>
+            </h3>
+
+            <p class="visconti-card__meta">
+              {%- if dimensions_val != blank -%}
+                {{ dimensions_val | escape }} · {{ 'ida_gallery.catalog.hand_painted' | t }}
+              {%- else -%}
+                {{ 'ida_gallery.catalog.hand_painted' | t }}
+              {%- endif -%}
+            </p>
+
+            {% if active_variant_label != blank %}
+              <p class="visconti-card__decor">
+                <span class="visconti-card__decor-label">{{ 'ida_gallery.catalog.decor_label' | t }}</span>
+                <strong>{{ active_variant_label | escape }}</strong>
+              </p>
+            {% endif %}
+
+            {% if product.variants.size > 1 %}
+              <div class="visconti-card__swatches" aria-hidden="true">
+                {% for variant in product.variants limit: 5 %}
+                  {% assign v_img = variant.featured_image | default: product.featured_image %}
+                  <a
+                    href="{{ variant.url }}"
+                    tabindex="-1"
+                    class="visconti-card__swatch{% if variant.id == current_variant.id %} is-selected{% endif %}"
+                  >
+                    {% if v_img != blank %}
+                      {{ v_img | image_url: width: 88 | image_tag: width: 44, height: 44, alt: '', loading: 'lazy' }}
+                    {% else %}
+                      <span class="visconti-card__swatch-dot"></span>
+                    {% endif %}
+                  </a>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            {% if section.settings.show_edition_bar %}
+              <div class="visconti-card__edition">
+                <div class="visconti-card__edition-meta">
+                  <span>{{ 'ida_gallery.catalog.edition_count' | t: count: edition_total }}</span>
+                  <span>
+                    {%- if is_ready and current_variant.inventory_management == 'shopify' and current_variant.inventory_quantity > 0 -%}
+                      {{ 'ida_gallery.catalog.ready_count' | t: count: current_variant.inventory_quantity }}
+                    {%- else -%}
+                      {{ 'ida_gallery.catalog.certified_piece' | t }}
+                    {%- endif -%}
+                  </span>
+                </div>
+                <div class="visconti-card__edition-bar" aria-hidden="true">
+                  {% for i in (1..edition_total) %}
+                    <span class="visconti-card__edition-seg{% if i <= active_segments %} is-active{% endif %}"></span>
+                  {% endfor %}
+                </div>
+              </div>
+            {% endif %}
+
+            <div class="visconti-card__footer">
+              <span class="visconti-card__price">{{ current_variant.price | money }}</span>
+              <a href="{{ product.url }}" class="visconti-card__cta">
+                {%- if is_ready -%}
+                  {{ 'ida_gallery.catalog.view_cta' | t }}
+                {%- else -%}
+                  {{ 'ida_gallery.catalog.inquire_cta' | t }}
+                {%- endif -%}
+              </a>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    {% else %}
+      {% comment %} Onboarding preview cards when store has 0 products yet {% endcomment %}
+      {% assign sample_indices = '1,2,3' | split: ',' %}
+      {% for idx in sample_indices %}
+        {% liquid
+          assign t_key = 'ida_gallery.catalog.sample_' | append: idx | append: '_type'
+          assign title_key = 'ida_gallery.catalog.sample_' | append: idx | append: '_title'
+          assign dims_key = 'ida_gallery.catalog.sample_' | append: idx | append: '_dims'
+          assign decor_key = 'ida_gallery.catalog.sample_' | append: idx | append: '_decor'
+          assign price_key = 'ida_gallery.catalog.sample_' | append: idx | append: '_price'
+
+          assign s_type_val = t_key | t
+          assign s_type_handle = s_type_val | handleize
+          assign s_ready = 'true'
+          assign s_badge_class = 'visconti-card__badge--navy'
+          assign s_badge_text = 'ida_gallery.catalog.badge_ready' | t
+          assign s_active_segs = 3
+          assign s_ornament = 'sample-vessel'
+          if idx == '2'
+            assign s_ornament = 'sample-tray'
+            assign s_badge_class = 'visconti-card__badge--coral'
+            assign s_badge_text = 'ida_gallery.catalog.badge_last' | t
+            assign s_active_segs = 1
+          elsif idx == '3'
+            assign s_ornament = 'sample-cup'
+            assign s_ready = 'false'
+            assign s_badge_class = 'visconti-card__badge--muted'
+            assign s_badge_text = 'ida_gallery.catalog.badge_order' | t
+            assign s_active_segs = 0
+          endif
+        %}
+
+        <article
+          class="visconti-card"
+          data-card-type="{{ s_type_handle }}"
+          data-card-ready="{{ s_ready }}"
+        >
+          <a href="{{ routes.all_products_collection_url }}" class="visconti-card__media" aria-label="{{ title_key | t | escape }}">
+            <span class="visconti-card__badge {{ s_badge_class }}">{{ s_badge_text }}</span>
+            {% render 'maiolica-ornament', variant: s_ornament, class: 'visconti-card__img' %}
+          </a>
+
+          <div class="visconti-card__body">
+            <h3 class="visconti-card__title">
+              <a href="{{ routes.all_products_collection_url }}">{{ title_key | t | escape }}</a>
+            </h3>
+            <p class="visconti-card__meta">{{ dims_key | t | escape }}</p>
+            <p class="visconti-card__decor">
+              <span class="visconti-card__decor-label">{{ 'ida_gallery.catalog.decor_label' | t }}</span>
+              <strong>{{ decor_key | t | escape }}</strong>
+            </p>
+
+            {% if section.settings.show_edition_bar %}
+              <div class="visconti-card__edition">
+                <div class="visconti-card__edition-meta">
+                  <span>{{ 'ida_gallery.catalog.edition_count' | t: count: 7 }}</span>
+                  <span>{{ 'ida_gallery.catalog.certified_piece' | t }}</span>
+                </div>
+                <div class="visconti-card__edition-bar" aria-hidden="true">
+                  {% for seg in (1..7) %}
+                    <span class="visconti-card__edition-seg{% if seg <= s_active_segs %} is-active{% endif %}"></span>
+                  {% endfor %}
+                </div>
+              </div>
+            {% endif %}
+
+            <div class="visconti-card__footer">
+              <span class="visconti-card__price">{{ price_key | t | escape }}</span>
+              <a href="{{ routes.all_products_collection_url }}" class="visconti-card__cta">
+                {{ 'ida_gallery.catalog.view_cta' | t }}
+              </a>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    {% endif %}
+  </div>
+
+  <p class="visconti-catalog__empty" data-empty-message hidden>
+    {{ 'ida_gallery.catalog.empty_filter' | t }}
+  </p>
+</visconti-catalog>
+
+<script type="module">
+  if (!customElements.get('visconti-catalog')) {
+    class ViscontiCatalog extends HTMLElement {
+      #abortController = null;
+      #activeType = 'all';
+      #onlyReady = false;
+
+      connectedCallback() {
+        this.#abortController?.abort();
+        this.#abortController = new AbortController();
+        const { signal } = this.#abortController;
+
+        this.addEventListener(
+          'click',
+          (event) => {
+            const pill = event.target instanceof Element ? event.target.closest('[data-filter-type]') : null;
+            if (!pill || !this.contains(pill)) return;
+            this.#activeType = pill.getAttribute('data-filter-type') || 'all';
+            for (const btn of this.querySelectorAll('[data-filter-type]')) {
+              const isSelected = btn === pill;
+              btn.classList.toggle('is-active', isSelected);
+              btn.setAttribute('aria-pressed', String(isSelected));
+            }
+            this.#applyFilters();
+          },
+          { signal }
+        );
+
+        const readyCheckbox = this.querySelector('[data-ready-toggle]');
+        if (readyCheckbox instanceof HTMLInputElement) {
+          readyCheckbox.addEventListener(
+            'change',
+            () => {
+              this.#onlyReady = readyCheckbox.checked;
+              this.#applyFilters();
+            },
+            { signal }
+          );
+        }
+      }
+
+      disconnectedCallback() {
+        this.#abortController?.abort();
+        this.#abortController = null;
+      }
+
+      #applyFilters() {
+        const cards = this.querySelectorAll('.visconti-card');
+        let visibleCount = 0;
+
+        for (const card of cards) {
+          const cardType = card.getAttribute('data-card-type') || '';
+          const cardReady = card.getAttribute('data-card-ready') === 'true';
+          const matchesType = this.#activeType === 'all' || cardType === this.#activeType;
+          const matchesReady = !this.#onlyReady || cardReady;
+          const show = matchesType && matchesReady;
+          card.toggleAttribute('hidden', !show);
+          if (show) visibleCount += 1;
+        }
+
+        const emptyMsg = this.querySelector('[data-empty-message]');
+        if (emptyMsg) {
+          emptyMsg.toggleAttribute('hidden', visibleCount > 0);
+        }
+      }
+    }
+
+    customElements.define('visconti-catalog', ViscontiCatalog);
+  }
+</script>
+
+{% stylesheet %}
+  visconti-catalog {
+    display: block;
+  }
+
+  .visconti-catalog__header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.55rem;
+    margin-block-end: 1.75rem;
+  }
+
+  .visconti-catalog__eyebrow {
+    font-family: var(--font-subheading--family);
+    font-size: var(--font-size--2xs);
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-maiolica-coral, #bf4330);
+  }
+
+  .visconti-catalog__heading {
+    margin: 0;
+    font-family: var(--font-heading--family);
+    color: var(--color-foreground);
+  }
+
+  .visconti-catalog__description {
+    margin: 0;
+    max-inline-size: 62ch;
+    color: var(--color-foreground-subdued);
+    line-height: 1.6;
+  }
+
+  .visconti-catalog__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-block-end: 1.75rem;
+  }
+
+  .visconti-catalog__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .visconti-catalog__pill {
+    appearance: none;
+    background-color: transparent;
+    color: var(--color-foreground);
+    border: 1px solid rgb(var(--color-border-rgb) / var(--opacity-30));
+    border-radius: 2px;
+    padding-inline: 1rem;
+    padding-block: 0.55rem;
+    min-height: 2.35rem;
+    font-family: var(--font-subheading--family);
+    font-size: var(--font-size--2xs);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.2s var(--ease-out-quad), color 0.2s var(--ease-out-quad), border-color 0.2s var(--ease-out-quad);
+  }
+
+  .visconti-catalog__pill:hover {
+    border-color: var(--color-foreground);
+  }
+
+  .visconti-catalog__pill.is-active {
+    background-color: var(--color-maiolica-cobalt-deep, #122744);
+    border-color: var(--color-maiolica-cobalt-deep, #122744);
+    color: #faf7f2;
+  }
+
+  .visconti-catalog__ready-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--font-size--xs);
+    color: var(--color-foreground-subdued);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .visconti-catalog__ready-checkbox {
+    width: 1rem;
+    height: 1rem;
+    accent-color: var(--color-maiolica-cobalt-deep, #122744);
+    cursor: pointer;
+  }
+
+  .visconti-catalog__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    min-width: 0;
+  }
+
+  @media screen and (min-width: 640px) {
+    .visconti-catalog__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media screen and (min-width: 990px) {
+    .visconti-catalog__grid {
+      grid-template-columns: repeat(var(--visconti-catalog-cols, 3), minmax(0, 1fr));
+    }
+  }
+
+  .visconti-card {
+    display: flex;
+    flex-direction: column;
+    background-color: #ffffff;
+    border: 1px solid rgb(var(--color-border-rgb) / var(--opacity-15));
+    border-radius: 2px;
+    overflow: hidden;
+    min-width: 0;
+    transition: transform 0.25s var(--ease-out-quad), box-shadow 0.25s var(--ease-out-quad);
+  }
+
+  .visconti-card[hidden] {
+    display: none;
+  }
+
+  @media (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .visconti-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgb(18 39 68 / 0.08);
+    }
+  }
+
+  .visconti-card__media {
+    position: relative;
+    display: block;
+    aspect-ratio: 5 / 4;
+    background-color: #f1f2ed;
+    overflow: hidden;
+  }
+
+  .visconti-card__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.35s var(--ease-out-quad);
+  }
+
+  @media (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .visconti-card:hover .visconti-card__img {
+      transform: scale(1.025);
+    }
+  }
+
+  .visconti-card__badge {
+    position: absolute;
+    inset-block-start: 0.75rem;
+    inset-inline-start: 0.75rem;
+    z-index: 2;
+    padding-inline: 0.6rem;
+    padding-block: 0.28rem;
+    border-radius: 2px;
+    font-family: var(--font-subheading--family);
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #faf7f2;
+  }
+
+  .visconti-card__badge--navy {
+    background-color: var(--color-maiolica-cobalt-deep, #122744);
+  }
+
+  .visconti-card__badge--coral {
+    background-color: var(--color-maiolica-coral, #bf4330);
+  }
+
+  .visconti-card__badge--muted {
+    background-color: #6e736e;
+  }
+
+  .visconti-card__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    gap: 0.5rem;
+    padding: 1.25rem;
+    color: var(--color-maiolica-cobalt-deep, #122744);
+  }
+
+  .visconti-card__title {
+    margin: 0;
+    font-family: var(--font-heading--family);
+    font-size: 1.35rem;
+    font-weight: 400;
+    line-height: 1.2;
+  }
+
+  .visconti-card__title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .visconti-card__title a:hover {
+    color: var(--color-maiolica-cobalt, #1b4382);
+  }
+
+  .visconti-card__meta {
+    margin: 0;
+    font-size: var(--font-size--xs);
+    color: rgb(18 39 68 / 0.68);
+  }
+
+  .visconti-card__decor {
+    margin: 0.2rem 0 0;
+    font-size: var(--font-size--xs);
+    color: rgb(18 39 68 / 0.88);
+  }
+
+  .visconti-card__decor-label {
+    color: rgb(18 39 68 / 0.62);
+  }
+
+  .visconti-card__swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-block-start: 0.25rem;
+  }
+
+  .visconti-card__swatch {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 2px;
+    border-radius: 2px;
+    border: 1px solid rgb(18 39 68 / 0.2);
+    background-color: #f7f6f2;
+    overflow: hidden;
+  }
+
+  .visconti-card__swatch.is-selected {
+    border-color: var(--color-maiolica-cobalt-deep, #122744);
+    border-width: 1.5px;
+  }
+
+  .visconti-card__swatch img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .visconti-card__swatch-dot {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    background-color: var(--color-maiolica-cobalt, #1b4382);
+  }
+
+  .visconti-card__edition {
+    margin-block-start: 0.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .visconti-card__edition-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    color: rgb(18 39 68 / 0.68);
+  }
+
+  .visconti-card__edition-bar {
+    display: flex;
+    gap: 3px;
+    width: 100%;
+  }
+
+  .visconti-card__edition-seg {
+    flex: 1 1 0;
+    height: 4px;
+    border-radius: 1px;
+    background-color: #d6dbd4;
+  }
+
+  .visconti-card__edition-seg.is-active {
+    background-color: var(--color-maiolica-cobalt-deep, #122744);
+  }
+
+  .visconti-card__footer {
+    margin-block-start: auto;
+    padding-block-start: 1rem;
+    margin-top: 0.65rem;
+    border-block-start: 1px solid rgb(18 39 68 / 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .visconti-card__price {
+    font-family: var(--font-heading--family);
+    font-size: 1.35rem;
+    color: var(--color-maiolica-cobalt-deep, #122744);
+  }
+
+  .visconti-card__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding-inline: 1.15rem;
+    padding-block: 0.6rem;
+    min-height: 2.35rem;
+    border-radius: 2px;
+    background-color: var(--color-maiolica-cobalt-deep, #122744);
+    color: #faf7f2;
+    font-family: var(--font-subheading--family);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background-color 0.2s var(--ease-out-quad);
+  }
+
+  .visconti-card__cta:hover {
+    background-color: var(--color-maiolica-cobalt, #1b4382);
+  }
+
+  .visconti-catalog__empty {
+    margin: 2rem 0 0;
+    padding: 1.5rem;
+    text-align: center;
+    border: 1px dashed rgb(var(--color-border-rgb) / var(--opacity-30));
+    color: var(--color-foreground-muted);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:ida_gallery.names.visconti_catalog",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:ida_gallery.info.edition_metafields_hint"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:ida_gallery.settings.eyebrow",
+      "info": "t:ida_gallery.info.auto_localized"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:ida_gallery.settings.heading",
+      "info": "t:ida_gallery.info.auto_localized"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:ida_gallery.settings.description",
+      "info": "t:ida_gallery.info.auto_localized"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "t:ida_gallery.settings.collection"
+    },
+    {
+      "type": "range",
+      "id": "max_products",
+      "label": "t:ida_gallery.settings.max_products",
+      "min": 3,
+      "max": 24,
+      "step": 3,
+      "default": 9
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "t:ida_gallery.settings.columns",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "checkbox",
+      "id": "show_filters",
+      "label": "t:ida_gallery.settings.show_filters",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_edition_bar",
+      "label": "t:ida_gallery.settings.show_edition_bar",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "default_edition_size",
+      "label": "t:ida_gallery.settings.default_edition_size",
+      "min": 3,
+      "max": 12,
+      "step": 1,
+      "default": 7,
+      "visible_if": "{{ section.settings.show_edition_bar == true }}"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.section_width",
+      "options": [
+        {
+          "value": "page-width",
+          "label": "t:options.page"
+        },
+        {
+          "value": "full-width",
+          "label": "t:options.full"
+        }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:settings.background_color",
+      "default": "#FAF7F2"
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:ida_gallery.names.visconti_catalog",
+      "category": "t:categories.products"
+    }
+  ]
+}
+{% endschema %}

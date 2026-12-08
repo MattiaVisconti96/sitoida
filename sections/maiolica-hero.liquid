@@ -1,0 +1,670 @@
+{% comment %}
+  Section contract: Maiolica Gallery Hero (`sections/maiolica-hero.liquid`).
+  Hybrid architectural hero combining Visconti Ceramic Designer's dark immersive
+  presence, coral primary CTA & crisp ghost button with Deruta & Vietri Maiolica
+  craftsmanship. Supports automatic IT/EN localization, optional sculptural arch
+  or open triptych plate framing, and a geometric Maiolica frieze.
+  @example
+  <!-- Added via templates/index.json or the Shopify Theme Editor under Banners -->
+{% endcomment %}
+
+{% liquid
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+
+  assign is_dark_bg = false
+  if section.settings.background_color != blank and section.settings.background_color.alpha != 0
+    assign bg_brightness = section.settings.background_color | color_brightness
+    if bg_brightness < 128
+      assign is_dark_bg = true
+    endif
+  endif
+
+  assign fetch_priority = 'auto'
+  if section.index == 1
+    assign fetch_priority = 'high'
+  endif
+
+  assign eyebrow_text = section.settings.eyebrow
+  if eyebrow_text == blank
+    assign eyebrow_text = 'ida_gallery.hero.eyebrow' | t
+  endif
+
+  assign heading_content = section.settings.heading
+  if heading_content == blank
+    assign heading_content = 'ida_gallery.hero.heading_html' | t
+  endif
+
+  assign description_text = section.settings.description
+  if description_text == blank
+    assign description_text = 'ida_gallery.hero.description' | t
+  endif
+
+  assign primary_label = section.settings.primary_label
+  if primary_label == blank
+    assign primary_label = 'ida_gallery.hero.primary_cta' | t
+  endif
+
+  assign secondary_label = section.settings.secondary_label
+  if secondary_label == blank
+    assign secondary_label = 'ida_gallery.hero.secondary_cta' | t
+  endif
+
+  assign badge_1 = section.settings.highlight_1
+  if badge_1 == blank
+    assign badge_1 = 'ida_gallery.hero.badge_1' | t
+  endif
+
+  assign badge_2 = section.settings.highlight_2
+  if badge_2 == blank
+    assign badge_2 = 'ida_gallery.hero.badge_2' | t
+  endif
+
+  assign badge_3 = section.settings.highlight_3
+  if badge_3 == blank
+    assign badge_3 = 'ida_gallery.hero.badge_3' | t
+  endif
+
+  assign caption_title = section.settings.caption_title
+  if caption_title == blank
+    assign caption_title = 'ida_gallery.hero.caption_title' | t
+  endif
+
+  assign caption_meta = section.settings.caption_meta
+  if caption_meta == blank
+    assign caption_meta = 'ida_gallery.hero.caption_meta' | t
+  endif
+
+  assign primary_href = section.settings.primary_link | default: routes.all_products_collection_url
+  assign secondary_href = section.settings.secondary_link | default: '#ViscontiCriteria'
+%}
+
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+
+<section
+  id="MaiolicaHero-{{ section.id }}"
+  class="section section--{{ section.settings.section_width }} maiolica-hero{% if is_dark_bg %} maiolica-hero--dark{% endif %} spacing-style{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  style="{% render 'spacing-style', settings: section.settings %}"
+>
+  <div class="maiolica-hero__grid">
+    <div class="maiolica-hero__content">
+      <div class="maiolica-hero__eyebrow">
+        {% render 'maiolica-ornament', variant: 'star', class: 'maiolica-hero__eyebrow-mark' %}
+        <span>{{ eyebrow_text | escape }}</span>
+      </div>
+
+      <h1 class="maiolica-hero__heading h1">
+        {{ heading_content }}
+      </h1>
+
+      <p class="maiolica-hero__description">
+        {{ description_text | escape }}
+      </p>
+
+      <div class="maiolica-hero__actions">
+        {% if primary_label != blank %}
+          <a href="{{ primary_href }}" class="maiolica-hero__btn maiolica-hero__btn--coral">
+            {{ primary_label | escape }}
+          </a>
+        {% endif %}
+        {% if secondary_label != blank %}
+          <a href="{{ secondary_href }}" class="maiolica-hero__btn maiolica-hero__btn--ghost">
+            {{ secondary_label | escape }}
+          </a>
+        {% endif %}
+      </div>
+
+      {% if section.settings.show_highlights %}
+        <ul class="maiolica-hero__highlights list-unstyled" role="list">
+          <li class="maiolica-hero__highlight">
+            <span class="maiolica-hero__dot maiolica-hero__dot--cobalt" aria-hidden="true"></span>
+            <span>{{ badge_1 | escape }}</span>
+          </li>
+          <li class="maiolica-hero__highlight">
+            <span class="maiolica-hero__dot maiolica-hero__dot--ochre" aria-hidden="true"></span>
+            <span>{{ badge_2 | escape }}</span>
+          </li>
+          <li class="maiolica-hero__highlight">
+            <span class="maiolica-hero__dot maiolica-hero__dot--coral" aria-hidden="true"></span>
+            <span>{{ badge_3 | escape }}</span>
+          </li>
+        </ul>
+      {% endif %}
+    </div>
+
+    <div class="maiolica-hero__stage">
+      <figure class="maiolica-hero__figure maiolica-hero__figure--{{ section.settings.frame_style }}">
+        <div class="maiolica-hero__media-frame">
+          {% if section.settings.main_image != blank %}
+            {% assign main_alt = section.settings.main_image.alt | default: caption_title | escape %}
+            {{
+              section.settings.main_image
+              | image_url: width: 1600
+              | image_tag:
+                width: section.settings.main_image.width,
+                height: section.settings.main_image.height,
+                widths: '480, 720, 960, 1280, 1600',
+                sizes: '(min-width: 990px) 46vw, 92vw',
+                alt: main_alt,
+                fetchpriority: fetch_priority,
+                class: 'maiolica-hero__img'
+            }}
+          {% elsif section.settings.frame_style == 'triptych' %}
+            {% render 'maiolica-ornament', variant: 'hero-plates-triptych', class: 'maiolica-hero__fallback-art' %}
+          {% else %}
+            {% render 'maiolica-ornament', variant: 'hero-sculpture', class: 'maiolica-hero__fallback-art' %}
+          {% endif %}
+        </div>
+
+        {% if section.settings.detail_image != blank %}
+          <div class="maiolica-hero__detail-inset">
+            {% assign detail_alt = section.settings.detail_image.alt | default: '' | escape %}
+            {{
+              section.settings.detail_image
+              | image_url: width: 480
+              | image_tag:
+                width: section.settings.detail_image.width,
+                height: section.settings.detail_image.height,
+                widths: '240, 360, 480',
+                sizes: '160px',
+                alt: detail_alt,
+                loading: 'lazy',
+                class: 'maiolica-hero__detail-img'
+            }}
+          </div>
+        {% endif %}
+
+        {% if caption_title != blank or caption_meta != blank %}
+          <figcaption class="maiolica-hero__placard">
+            <span class="maiolica-hero__placard-title">{{ caption_title | escape }}</span>
+            <span class="maiolica-hero__placard-meta">{{ caption_meta | escape }}</span>
+          </figcaption>
+        {% endif %}
+      </figure>
+    </div>
+  </div>
+
+  {% if section.settings.show_maiolica_border %}
+    <div class="maiolica-hero__frieze" aria-hidden="true">
+      {% render 'maiolica-ornament', variant: 'frieze' %}
+    </div>
+  {% endif %}
+</section>
+
+{% stylesheet %}
+  .maiolica-hero__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(2.25rem, 4vw, 4rem);
+    align-items: center;
+    min-width: 0;
+  }
+
+  @media screen and (min-width: 900px) {
+    .maiolica-hero__grid {
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    }
+  }
+
+  .maiolica-hero__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.35rem;
+    min-width: 0;
+  }
+
+  .maiolica-hero__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--font-subheading--family);
+    font-size: var(--font-size--2xs);
+    font-weight: var(--font-subheading--weight);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-maiolica-cobalt, var(--color-foreground));
+  }
+
+  .maiolica-hero--dark .maiolica-hero__eyebrow {
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-70));
+  }
+
+  .maiolica-hero__eyebrow-mark {
+    width: 1.1rem;
+    height: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  .maiolica-hero__heading {
+    margin: 0;
+    font-family: var(--font-heading--family);
+    font-weight: var(--font-heading--weight);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    max-inline-size: 13ch;
+    color: var(--color-foreground);
+  }
+
+  .maiolica-hero__heading em {
+    font-style: italic;
+    color: var(--color-maiolica-cobalt, var(--color-foreground));
+  }
+
+  .maiolica-hero--dark .maiolica-hero__heading em {
+    color: #f3dec0;
+  }
+
+  .maiolica-hero__description {
+    margin: 0;
+    font-size: clamp(1rem, 1.15vw, 1.125rem);
+    line-height: 1.68;
+    max-inline-size: 46ch;
+    color: var(--color-foreground-subdued);
+  }
+
+  .maiolica-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.875rem;
+    margin-block-start: 0.35rem;
+  }
+
+  .maiolica-hero__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--minimum-touch-target, 44px);
+    padding-inline: 1.65rem;
+    padding-block: 0.85rem;
+    border-radius: var(--style-border-radius-buttons-primary, 2px);
+    font-family: var(--button-font-family-primary);
+    font-size: var(--font-size--xs);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background-color 0.2s var(--ease-out-quad), border-color 0.2s var(--ease-out-quad), transform 0.2s var(--ease-out-quad);
+  }
+
+  .maiolica-hero__btn--coral {
+    background-color: var(--color-maiolica-coral, #bf4330);
+    color: #faf7f2;
+    border: 1px solid var(--color-maiolica-coral, #bf4330);
+  }
+
+  .maiolica-hero__btn--coral:hover {
+    filter: brightness(1.08);
+    color: #ffffff;
+  }
+
+  .maiolica-hero__btn--ghost {
+    background-color: transparent;
+    color: var(--color-foreground);
+    border: 1px solid rgb(var(--color-foreground-rgb) / 0.45);
+  }
+
+  .maiolica-hero__btn--ghost:hover {
+    border-color: var(--color-foreground);
+    background-color: rgb(var(--color-foreground-rgb) / 0.08);
+  }
+
+  .maiolica-hero__highlights {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    margin: 0.75rem 0 0;
+    padding-block-start: 1.25rem;
+    padding-inline-start: 0;
+    border-block-start: 1px solid rgb(var(--color-border-rgb) / var(--opacity-15));
+    width: 100%;
+  }
+
+  .maiolica-hero__highlight {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-subheading--family);
+    font-size: var(--font-size--xs);
+    color: var(--color-foreground);
+  }
+
+  .maiolica-hero__dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    transform: rotate(45deg);
+    flex-shrink: 0;
+  }
+
+  .maiolica-hero__dot--cobalt {
+    background-color: var(--color-maiolica-cobalt, #1b4382);
+  }
+
+  .maiolica-hero--dark .maiolica-hero__dot--cobalt {
+    background-color: #6b9ce8;
+  }
+
+  .maiolica-hero__dot--ochre {
+    background-color: var(--color-maiolica-ochre, #d4962a);
+  }
+
+  .maiolica-hero__dot--coral {
+    background-color: var(--color-maiolica-coral, #bf4330);
+  }
+
+  .maiolica-hero__stage {
+    position: relative;
+    min-width: 0;
+    display: flex;
+    justify-content: center;
+  }
+
+  .maiolica-hero__figure {
+    position: relative;
+    margin: 0;
+    width: 100%;
+    max-inline-size: 38rem;
+  }
+
+  .maiolica-hero__media-frame {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background-color: var(--color-maiolica-sand, #f1eee7);
+    border: 1px solid rgb(var(--color-border-rgb) / var(--opacity-20));
+  }
+
+  .maiolica-hero__figure--triptych {
+    max-inline-size: 42rem;
+  }
+
+  .maiolica-hero__figure--triptych .maiolica-hero__media-frame {
+    aspect-ratio: 9 / 7;
+    background-color: transparent;
+    border: none;
+    overflow: visible;
+  }
+
+  .maiolica-hero__figure--triptych .maiolica-hero__img,
+  .maiolica-hero__figure--triptych .maiolica-hero__fallback-art {
+    object-fit: contain;
+    filter: drop-shadow(0 18px 34px rgb(0 0 0 / 0.28));
+  }
+
+  .maiolica-hero__figure--arch {
+    max-inline-size: 31rem;
+  }
+
+  .maiolica-hero__figure--arch .maiolica-hero__media-frame {
+    border-start-start-radius: 999px;
+    border-start-end-radius: 999px;
+    border-end-start-radius: 0.25rem;
+    border-end-end-radius: 0.25rem;
+    box-shadow: 0 20px 50px rgb(18 39 68 / 0.14);
+  }
+
+  .maiolica-hero__figure--gallery {
+    max-inline-size: 31rem;
+  }
+
+  .maiolica-hero__figure--gallery .maiolica-hero__media-frame {
+    border-radius: 0.25rem;
+    padding: 0.75rem;
+    background-color: var(--color-background);
+    box-shadow: 0 18px 44px rgb(18 39 68 / 0.12);
+  }
+
+  .maiolica-hero__figure--minimal {
+    max-inline-size: 34rem;
+  }
+
+  .maiolica-hero__figure--minimal .maiolica-hero__media-frame {
+    border-radius: 0.25rem;
+    border: none;
+  }
+
+  .maiolica-hero__img,
+  .maiolica-hero__fallback-art {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .maiolica-hero__detail-inset {
+    position: absolute;
+    inset-block-end: 4.5rem;
+    inset-inline-start: -1.25rem;
+    width: clamp(6.5rem, 11vw, 9.25rem);
+    aspect-ratio: 1;
+    border-radius: 0.25rem;
+    overflow: hidden;
+    border: 4px solid var(--color-background);
+    box-shadow: 0 12px 28px rgb(18 39 68 / 0.18);
+    background-color: var(--color-maiolica-sand, #f1eee7);
+  }
+
+  @media screen and (max-width: 749px) {
+    .maiolica-hero__detail-inset {
+      inset-inline-start: 0.75rem;
+      inset-block-end: 4.75rem;
+    }
+  }
+
+  .maiolica-hero__detail-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .maiolica-hero__placard {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    margin-block-start: 0.85rem;
+    padding-inline-start: 0.75rem;
+    border-inline-start: 2px solid var(--color-maiolica-ochre, #d4962a);
+  }
+
+  .maiolica-hero__placard-title {
+    font-family: var(--font-heading--family);
+    font-size: var(--font-size--md);
+    color: var(--color-foreground);
+  }
+
+  .maiolica-hero__placard-meta {
+    font-size: var(--font-size--xs);
+    color: var(--color-foreground-muted);
+  }
+
+  .maiolica-hero__frieze {
+    margin-block-start: clamp(2rem, 4vw, 3.25rem);
+    width: 100%;
+    overflow: hidden;
+    color: var(--color-foreground);
+  }
+
+  .maiolica-hero__frieze svg {
+    width: 100%;
+    height: 28px;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:ida_gallery.names.maiolica_hero",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:ida_gallery.settings.eyebrow",
+      "info": "t:ida_gallery.info.auto_localized"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "t:ida_gallery.settings.heading",
+      "info": "t:ida_gallery.info.auto_localized"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:ida_gallery.settings.description",
+      "info": "t:ida_gallery.info.auto_localized"
+    },
+    {
+      "type": "text",
+      "id": "primary_label",
+      "label": "t:ida_gallery.settings.primary_label",
+      "info": "t:ida_gallery.info.auto_localized"
+    },
+    {
+      "type": "url",
+      "id": "primary_link",
+      "label": "t:ida_gallery.settings.primary_link"
+    },
+    {
+      "type": "text",
+      "id": "secondary_label",
+      "label": "t:ida_gallery.settings.secondary_label",
+      "info": "t:ida_gallery.info.auto_localized"
+    },
+    {
+      "type": "url",
+      "id": "secondary_link",
+      "label": "t:ida_gallery.settings.secondary_link"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_highlights",
+      "label": "t:ida_gallery.settings.show_highlights",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "highlight_1",
+      "label": "t:ida_gallery.settings.highlight_1",
+      "info": "t:ida_gallery.info.auto_localized"
+    },
+    {
+      "type": "text",
+      "id": "highlight_2",
+      "label": "t:ida_gallery.settings.highlight_2",
+      "info": "t:ida_gallery.info.auto_localized"
+    },
+    {
+      "type": "text",
+      "id": "highlight_3",
+      "label": "t:ida_gallery.settings.highlight_3",
+      "info": "t:ida_gallery.info.auto_localized"
+    },
+    {
+      "type": "image_picker",
+      "id": "main_image",
+      "label": "t:ida_gallery.settings.main_image"
+    },
+    {
+      "type": "image_picker",
+      "id": "detail_image",
+      "label": "t:ida_gallery.settings.detail_image"
+    },
+    {
+      "type": "select",
+      "id": "frame_style",
+      "label": "t:ida_gallery.settings.frame_style",
+      "options": [
+        {
+          "value": "triptych",
+          "label": "t:ida_gallery.options.frame_triptych"
+        },
+        {
+          "value": "arch",
+          "label": "t:ida_gallery.options.frame_arch"
+        },
+        {
+          "value": "gallery",
+          "label": "t:ida_gallery.options.frame_gallery"
+        },
+        {
+          "value": "minimal",
+          "label": "t:ida_gallery.options.frame_minimal"
+        }
+      ],
+      "default": "triptych"
+    },
+    {
+      "type": "text",
+      "id": "caption_title",
+      "label": "t:ida_gallery.settings.caption_title",
+      "info": "t:ida_gallery.info.auto_localized"
+    },
+    {
+      "type": "text",
+      "id": "caption_meta",
+      "label": "t:ida_gallery.settings.caption_meta",
+      "info": "t:ida_gallery.info.auto_localized"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_maiolica_border",
+      "label": "t:ida_gallery.settings.show_maiolica_border",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.section_width",
+      "options": [
+        {
+          "value": "page-width",
+          "label": "t:options.page"
+        },
+        {
+          "value": "full-width",
+          "label": "t:options.full"
+        }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:settings.background_color",
+      "default": "#122744"
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:ida_gallery.names.maiolica_hero",
+      "category": "t:categories.banners"
+    }
+  ]
+}
+{% endschema %}
